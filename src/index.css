@@ -1,0 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #242424;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Full Screen Hijack */
+body.woopify-active #wpadminbar,
+body.woopify-active #adminmenuback,
+body.woopify-active #adminmenuwrap,
+body.woopify-active #footer-upgrade,
+body.woopify-active #wpfooter {
+  display: none !important;
+}
+
+body.woopify-active #wpcontent,
+body.woopify-active #wpbody-content {
+  margin-left: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+}
+
+body.woopify-active #wpbody {
+  padding-top: 0 !important;
+}
+
+body.woopify-active {
+  overflow: hidden !important;
+}
+
+#woopify-root {
+  width: 100vw;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 99999;
+  background: #f6f6f7;
+}

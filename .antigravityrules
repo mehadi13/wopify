@@ -1,0 +1,10 @@
+# WOOPIFY PROJECT RULES
+- You are building a Shopify-style UI overlay.
+- NEVER use standard WordPress UI components (no WP buttons, no WP notices).
+- STYLING: Always use Tailwind. 
+- THEMING: Support both Light and Dark modes using Tailwind 'selector' strategy.
+- DARK MODE COLORS: As standard
+- LIGHT MODE COLORS: As standard
+- Never use hex codes in components; always use Tailwind semantic classes (e.g., bg-surface-primary).
+- ARCHITECTURE: React (Vite) inside a single WordPress Admin Page.
+- API: Use the WooCommerce REST API (v3) for all data operations.
