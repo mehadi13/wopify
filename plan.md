@@ -21,7 +21,6 @@ To build a high-performance, Shopify-style administrative overlay for WooCommerc
   - Enqueue compiled assets into the WP Admin page.
   - Set up the root mounting point and 'Inter' typography.
 - **Mission 1.3: The Shopify "Polaris" Shell**
-  - Build the 2-column Layout (Dark Sidebar, Light Content).
   - Implement Global Navigation (Home, Orders, Products, Customers, Settings).
   - Build the Identity Hub (Sync Store Name/Logo with WP settings).
 

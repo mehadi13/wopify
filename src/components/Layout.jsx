@@ -6,7 +6,8 @@ import {
     Users,
     Settings,
     ChevronLeft,
-    ChevronRight
+    ChevronRight,
+    ChevronDown
 } from 'lucide-react'
 
 export const Layout = ({ children, currentTab, onTabChange }) => {
@@ -24,13 +25,21 @@ export const Layout = ({ children, currentTab, onTabChange }) => {
 }
 
 export const Sidebar = ({ currentTab, onTabChange }) => {
+    const [isSettingsOpen, setIsSettingsOpen] = React.useState(
+        currentTab === 'store-settings' || currentTab === 'payment-settings'
+    );
+
     const menuItems = [
         { id: 'home', icon: Home, label: 'Home' },
         { id: 'orders', icon: ShoppingCart, label: 'Orders' },
         { id: 'products', icon: Package, label: 'Products' },
         { id: 'customers', icon: Users, label: 'Customers' },
-        { id: 'settings', icon: Settings, label: 'Settings' },
-    ]
+    ];
+
+    const settingsSubItems = [
+        { id: 'store-settings', label: 'Store' },
+        { id: 'payment-settings', label: 'Payment' },
+    ];
 
     return (
         <div className="w-64 bg-[#1a1c1d] text-white flex flex-col">
@@ -55,6 +64,40 @@ export const Sidebar = ({ currentTab, onTabChange }) => {
                         <span className="text-sm font-medium">{item.label}</span>
                     </button>
                 ))}
+
+                {/* Expandable Settings */}
+                <div className="space-y-1">
+                    <button
+                        onClick={() => setIsSettingsOpen(!isSettingsOpen)}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-md transition-colors ${currentTab.includes('settings')
+                            ? 'text-white'
+                            : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                            }`}
+                    >
+                        <div className="flex items-center gap-3">
+                            <Settings size={20} />
+                            <span className="text-sm font-medium">Settings</span>
+                        </div>
+                        {isSettingsOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                    </button>
+
+                    {isSettingsOpen && (
+                        <div className="ml-9 space-y-1">
+                            {settingsSubItems.map((subItem) => (
+                                <button
+                                    key={subItem.id}
+                                    onClick={() => onTabChange(subItem.id)}
+                                    className={`w-full text-left px-3 py-1.5 rounded-md text-sm transition-colors ${currentTab === subItem.id
+                                        ? 'text-blue-400 font-semibold'
+                                        : 'text-slate-500 hover:text-white hover:bg-slate-800'
+                                        }`}
+                                >
+                                    {subItem.label}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </div>
             </nav>
 
             <div className="p-4 border-t border-slate-800">

@@ -6,6 +6,8 @@ import Orders from './views/Orders'
 import OrderDetail from './views/OrderDetail'
 import Customers from './views/Customers'
 import AddCustomer from './views/AddCustomer'
+import StoreSettings from './views/StoreSettings'
+import PaymentSettings from './views/PaymentSettings'
 
 function App() {
     const [currentPage, setCurrentPage] = useState('products'); // Default to products for now
@@ -34,7 +36,12 @@ function App() {
     };
 
     return (
-        <Layout currentTab={currentPage} onTabChange={setCurrentPage}>
+        <Layout currentTab={currentPage} onTabChange={(tab) => {
+            setCurrentPage(tab);
+            setSelectedProduct(null);
+            setSelectedOrder(null);
+            setSelectedCustomer(null);
+        }}>
             {currentPage === 'products' && (
                 <Products
                     onAddProduct={handleAddProduct}
@@ -86,6 +93,8 @@ function App() {
                     <p className="text-slate-500 mt-2">Home dashboard coming soon...</p>
                 </div>
             )}
+            {currentPage === 'store-settings' && <StoreSettings />}
+            {currentPage === 'payment-settings' && <PaymentSettings />}
         </Layout>
     )
 }
