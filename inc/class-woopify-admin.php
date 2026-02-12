@@ -68,10 +68,18 @@ class Woopify_Admin
             }
         }
 
+        $current_user = wp_get_current_user();
+        $user_data = array(
+            'name' => $current_user->display_name,
+            'role' => !empty($current_user->roles) ? ucwords(str_replace('_', ' ', $current_user->roles[0])) : 'User',
+            'avatar' => get_avatar_url($current_user->ID),
+        );
+
         wp_localize_script('woopify-app', 'woopifyData', array(
             'apiUrl' => esc_url_raw(rest_url('wc/v3/')),
             'woopifyApiUrl' => esc_url_raw(rest_url('woopify/v1/')),
             'pluginUrl' => WOOPIFY_URL,
+            'userData' => $user_data,
             'nonce' => wp_create_nonce('wp_rest'),
         ));
     }

@@ -25,7 +25,8 @@ import {
     Gift,
     Star,
     UserPlus,
-    BarChart3
+    BarChart3,
+    PanelLeft
 } from 'lucide-react'
 
 const WoopifyLogo = () => (
@@ -79,6 +80,15 @@ export const Layout = ({ children, currentTab, onTabChange }) => {
         return saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
     });
 
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+        const saved = localStorage.getItem('woopify-sidebar-collapsed');
+        return saved === 'true';
+    });
+
+    useEffect(() => {
+        localStorage.setItem('woopify-sidebar-collapsed', sidebarCollapsed);
+    }, [sidebarCollapsed]);
+
     useEffect(() => {
         localStorage.setItem('woopify-theme', darkMode ? 'dark' : 'light');
         if (darkMode) {
@@ -90,9 +100,18 @@ export const Layout = ({ children, currentTab, onTabChange }) => {
 
     return (
         <div className={`flex h-screen overflow-hidden ${darkMode ? 'dark' : ''}`}>
-            <Sidebar currentTab={currentTab} onTabChange={onTabChange} darkMode={darkMode} />
+            <Sidebar
+                currentTab={currentTab}
+                onTabChange={onTabChange}
+                darkMode={darkMode}
+                isCollapsed={sidebarCollapsed}
+            />
             <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-50 dark:bg-slate-950">
-                <TopBar darkMode={darkMode} setDarkMode={setDarkMode} />
+                <TopBar
+                    darkMode={darkMode}
+                    setDarkMode={setDarkMode}
+                    toggleSidebar={() => setSidebarCollapsed(!sidebarCollapsed)}
+                />
                 <main className="flex-1 overflow-y-auto">
                     {children}
                 </main>
@@ -101,7 +120,7 @@ export const Layout = ({ children, currentTab, onTabChange }) => {
     )
 }
 
-export const Sidebar = ({ currentTab, onTabChange, darkMode }) => {
+export const Sidebar = ({ currentTab, onTabChange, darkMode, isCollapsed }) => {
     const [isSettingsOpen, setIsSettingsOpen] = React.useState(
         currentTab === 'store-settings' || currentTab === 'payment-settings'
     );
@@ -146,15 +165,14 @@ export const Sidebar = ({ currentTab, onTabChange, darkMode }) => {
     ];
 
     return (
-        <div className="w-64 bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-700/80 text-gray-700 dark:text-gray-200 flex flex-col h-full shadow-lg dark:shadow-2xl transition-all duration-300">
+        <div className={`${isCollapsed ? 'w-[72px]' : 'w-64'} bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-700/80 text-gray-700 dark:text-gray-200 flex flex-col h-full shadow-lg dark:shadow-2xl transition-all duration-300`}>
             {/* Header */}
-            <div className="p-2 flex items-center gap-3 border-b border-gray-200 dark:border-gray-700/50 bg-gray-50/80 dark:bg-slate-800/40">
-                <div className="p-1 rounded-lg bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-gray-700">
-                    <WoopifyLogo />
-                </div>
-                <div className="font-bold text-xl tracking-tight">
-                    <span className="text-[#F17450]">Woo</span>
-                    <span className="text-[#2A5378] dark:text-gray-300">pify</span>
+            <div className={`h-14 flex items-center ${isCollapsed ? 'justify-center' : 'px-6'} border-b border-gray-100 dark:border-slate-800 flex-shrink-0`}>
+                <div className="flex items-center gap-3">
+                    <div className="p-1 rounded-lg bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-gray-700">
+                        <WoopifyLogo />
+                    </div>
+                    {!isCollapsed && <span className="text-xl font-black tracking-tight text-[#2A5378]">Woo<span className="text-[#F17450]">pify</span></span>}
                 </div>
             </div>
 
@@ -165,19 +183,20 @@ export const Sidebar = ({ currentTab, onTabChange, darkMode }) => {
                     <button
                         key={item.id}
                         onClick={() => onTabChange(item.id)}
-                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 group ${currentTab === item.id
+                        className={`w-full flex items-center ${isCollapsed ? 'justify-center' : 'gap-3 px-3'} py-2 rounded-lg transition-all duration-200 group ${currentTab === item.id
                             ? 'bg-[#2A5378] dark:bg-[#F17450] text-white shadow-lg shadow-[#2A5378]/20 dark:shadow-orange-600/30'
                             : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-gray-200'
                             }`}
+                        title={isCollapsed ? item.label : ''}
                     >
                         <item.icon
                             size={18}
-                            className={`transition-colors ${currentTab === item.id
+                            className={`transition-colors flex-shrink-0 ${currentTab === item.id
                                 ? 'text-white'
                                 : 'text-gray-500 dark:text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300'
                                 }`}
                         />
-                        <span className="text-sm font-medium">{item.label}</span>
+                        {!isCollapsed && <span className="text-sm font-medium">{item.label}</span>}
                     </button>
                 ))}
 
@@ -185,34 +204,36 @@ export const Sidebar = ({ currentTab, onTabChange, darkMode }) => {
 
                 <div className="space-y-1">
                     <button
-                        onClick={() => setIsSettingsOpen(!isSettingsOpen)}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition-all group ${currentTab.includes('settings')
+                        onClick={() => !isCollapsed && setIsSettingsOpen(!isSettingsOpen)}
+                        className={`w-full flex items-center ${isCollapsed ? 'justify-center' : 'justify-between px-3'} py-2 rounded-lg transition-all group ${currentTab.includes('settings')
                             ? 'text-[#2A5378] dark:text-white font-medium'
                             : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-800'
                             }`}
+                        title={isCollapsed ? 'Settings' : ''}
                     >
                         <div className="flex items-center gap-3">
                             <Settings
                                 size={18}
-                                className={
-                                    currentTab.includes('settings')
-                                        ? 'text-[#2A5378] dark:text-[#F17450]'
-                                        : 'text-gray-500 dark:text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300'
-                                }
+                                className={`flex-shrink-0 ${currentTab.includes('settings')
+                                    ? 'text-[#2A5378] dark:text-[#F17450]'
+                                    : 'text-gray-500 dark:text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300'
+                                    }`}
                             />
-                            <span className="text-sm font-medium">Settings</span>
+                            {!isCollapsed && <span className="text-sm font-medium">Settings</span>}
                         </div>
-                        <ChevronDown
-                            size={14}
-                            className={`transition-transform duration-200 ${isSettingsOpen ? 'rotate-180' : ''
-                                } ${currentTab.includes('settings')
-                                    ? 'text-[#2A5378] dark:text-gray-300'
-                                    : 'text-gray-500 dark:text-gray-500'
-                                }`}
-                        />
+                        {!isCollapsed && (
+                            <ChevronDown
+                                size={14}
+                                className={`transition-transform duration-200 ${isSettingsOpen ? 'rotate-180' : ''
+                                    } ${currentTab.includes('settings')
+                                        ? 'text-[#2A5378] dark:text-gray-300'
+                                        : 'text-gray-500 dark:text-gray-500'
+                                    }`}
+                            />
+                        )}
                     </button>
 
-                    {isSettingsOpen && (
+                    {isSettingsOpen && !isCollapsed && (
                         <div className="ml-9 mt-1 space-y-1 border-l border-gray-200 dark:border-gray-700/50 pl-2">
                             {settingsSubItems.map((subItem) => (
                                 <button
@@ -236,36 +257,40 @@ export const Sidebar = ({ currentTab, onTabChange, darkMode }) => {
 
                 {/* Marketing Section */}
                 <div className="pt-2 pb-1">
-                    <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-500 mb-2">
-                        Grow & Manage
-                    </div>
+                    {!isCollapsed && (
+                        <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-500 mb-2">
+                            Grow & Manage
+                        </div>
+                    )}
                     <div className="space-y-1">
                         <button
-                            onClick={() => setIsMarketingOpen(!isMarketingOpen)}
-                            className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition-all group ${allMarketingIds.includes(currentTab)
+                            onClick={() => !isCollapsed && setIsMarketingOpen(!isMarketingOpen)}
+                            className={`w-full flex items-center ${isCollapsed ? 'justify-center' : 'justify-between px-3'} py-2 rounded-lg transition-all group ${allMarketingIds.includes(currentTab)
                                 ? 'text-[#2A5378] dark:text-white font-medium'
                                 : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-800'
                                 }`}
+                            title={isCollapsed ? 'Marketing' : ''}
                         >
                             <div className="flex items-center gap-3">
                                 <Megaphone
                                     size={18}
-                                    className={
-                                        allMarketingIds.includes(currentTab)
-                                            ? 'text-[#2A5378] dark:text-[#F17450]'
-                                            : 'text-gray-500 dark:text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300'
-                                    }
+                                    className={`flex-shrink-0 ${allMarketingIds.includes(currentTab)
+                                        ? 'text-[#2A5378] dark:text-[#F17450]'
+                                        : 'text-gray-500 dark:text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300'
+                                        }`}
                                 />
-                                <span className="text-sm font-medium">Marketing</span>
+                                {!isCollapsed && <span className="text-sm font-medium">Marketing</span>}
                             </div>
-                            <ChevronDown
-                                size={14}
-                                className={`transition-transform duration-200 ${isMarketingOpen ? 'rotate-180' : ''
-                                    } ${allMarketingIds.includes(currentTab)
-                                        ? 'text-[#2A5378] dark:text-gray-300'
-                                        : 'text-gray-500 dark:text-gray-500'
-                                    }`}
-                            />
+                            {!isCollapsed && (
+                                <ChevronDown
+                                    size={14}
+                                    className={`transition-transform duration-200 ${isMarketingOpen ? 'rotate-180' : ''
+                                        } ${allMarketingIds.includes(currentTab)
+                                            ? 'text-[#2A5378] dark:text-gray-300'
+                                            : 'text-gray-500 dark:text-gray-500'
+                                        }`}
+                                />
+                            )}
                         </button>
 
                         {isMarketingOpen && (
@@ -340,19 +365,20 @@ export const Sidebar = ({ currentTab, onTabChange, darkMode }) => {
                         )}
                         <button
                             onClick={() => onTabChange('analytics')}
-                            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 group ${currentTab === 'analytics'
+                            className={`w-full flex items-center ${isCollapsed ? 'justify-center' : 'gap-3 px-3'} py-2 rounded-lg transition-all duration-200 group ${currentTab === 'analytics'
                                 ? 'bg-[#2A5378] dark:bg-[#F17450] text-white shadow-lg shadow-[#2A5378]/20 dark:shadow-orange-600/30'
                                 : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-gray-200'
                                 }`}
+                            title={isCollapsed ? 'Analytics' : ''}
                         >
                             <BarChart3
                                 size={18}
-                                className={`transition-colors ${currentTab === 'analytics'
+                                className={`flex-shrink-0 transition-colors ${currentTab === 'analytics'
                                     ? 'text-white'
                                     : 'text-gray-500 dark:text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300'
                                     }`}
                             />
-                            <span className="text-sm font-medium">Analytics</span>
+                            {!isCollapsed && <span className="text-sm font-medium">Analytics</span>}
                         </button>
                     </div>
                 </div>
@@ -361,14 +387,30 @@ export const Sidebar = ({ currentTab, onTabChange, darkMode }) => {
             {/* User Profile Footer */}
             <div className="p-4 border-t border-gray-200 dark:border-gray-700/50 bg-gray-50/80 dark:bg-slate-800/40 mt-auto">
                 <div className="flex items-center gap-3 px-3 py-2">
-                    <div className="w-9 h-9 bg-gradient-to-br from-[#F17450] to-orange-600 rounded-full flex items-center justify-center text-xs font-bold text-white shadow-lg border border-white/20 dark:border-white/10">
-                        AD
+                    <div className="w-9 h-9 rounded-full overflow-hidden shadow-lg border border-white/20 dark:border-white/10 flex-shrink-0">
+                        {window.woopifyData?.userData?.avatar ? (
+                            <img
+                                src={window.woopifyData.userData.avatar}
+                                alt={window.woopifyData.userData.name}
+                                className="w-full h-full object-cover"
+                            />
+                        ) : (
+                            <div className="w-full h-full bg-gradient-to-br from-[#F17450] to-orange-600 flex items-center justify-center text-xs font-bold text-white">
+                                {window.woopifyData?.userData?.name?.substring(0, 2).toUpperCase() || 'WP'}
+                            </div>
+                        )}
                     </div>
                     <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">Admin</p>
-                        <p className="text-[10px] uppercase font-bold tracking-wider text-gray-500 dark:text-gray-500 truncate">
-                            Store Manager
-                        </p>
+                        {!isCollapsed && (
+                            <>
+                                <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                                    {window.woopifyData?.userData?.name || 'Admin'}
+                                </p>
+                                <p className="text-[10px] uppercase font-bold tracking-wider text-gray-500 dark:text-gray-500 truncate">
+                                    {window.woopifyData?.userData?.role || 'Store Manager'}
+                                </p>
+                            </>
+                        )}
                     </div>
                 </div>
             </div>
@@ -376,13 +418,21 @@ export const Sidebar = ({ currentTab, onTabChange, darkMode }) => {
     )
 }
 
-export const TopBar = ({ darkMode, setDarkMode }) => {
+export const TopBar = ({ darkMode, setDarkMode, toggleSidebar }) => {
     return (
-        <header className="h-14 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-8 sticky top-0 z-10 transition-colors shadow-sm">
+        <header className="h-14 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-6 sm:px-8 sticky top-0 z-10 transition-colors shadow-sm">
             <div className="flex items-center gap-4">
+                <button
+                    onClick={toggleSidebar}
+                    className="p-2 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors border border-slate-200 dark:border-slate-800"
+                    title="Toggle Sidebar"
+                >
+                    <PanelLeft size={20} />
+                </button>
+                <div className="h-6 w-px bg-slate-200 dark:bg-slate-800 mx-1"></div>
                 <a href="index.php" className="flex items-center gap-2 px-3 py-1.5 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700/50 rounded-lg transition-all group border border-slate-200 dark:border-slate-800">
                     <ChevronLeft size={16} className="text-slate-500 group-hover:-translate-x-0.5 transition-transform dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" />
-                    <span className="text-sm font-medium text-slate-500 group-hover:text-slate-700 dark:text-slate-400 dark:group-hover:text-slate-200">Back to WordPress</span>
+                    <span className="hidden sm:inline text-sm font-medium text-slate-500 group-hover:text-slate-700 dark:text-slate-400 dark:group-hover:text-slate-200">Back to WordPress</span>
                 </a>
             </div>
 
