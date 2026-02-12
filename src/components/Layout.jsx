@@ -129,8 +129,8 @@ export const Sidebar = ({ currentTab, onTabChange, darkMode }) => {
 
     const menuItems = [
         { id: 'home', icon: Home, label: 'Home' },
-        { id: 'orders', icon: ShoppingCart, label: 'Orders' },
         { id: 'products', icon: Package, label: 'Products' },
+        { id: 'orders', icon: ShoppingCart, label: 'Orders' },
         { id: 'customers', icon: Users, label: 'Customers' },
     ];
 

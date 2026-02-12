@@ -14,9 +14,21 @@ import BannerSettings from './views/BannerSettings.jsx'
 import SalesCountdown from './views/SalesCountdown'
 import FreeShippingBar from './views/FreeShippingBar'
 import StockBar from './views/StockBar'
+import ComingSoon from './views/ComingSoon'
+import Home from './views/Home'
+import {
+    PackagePlus,
+    Zap,
+    Layers,
+    Calendar,
+    TrendingUp,
+    Gift,
+    Star,
+    UserPlus
+} from 'lucide-react'
 
 function App() {
-    const [currentPage, setCurrentPage] = useState('products'); // Default to products for now
+    const [currentPage, setCurrentPage] = useState('home');
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [selectedCustomer, setSelectedCustomer] = useState(null);
@@ -130,11 +142,35 @@ function App() {
             {currentPage === 'stock-bar' && (
                 <StockBar />
             )}
+
+            {/* Coming Soon Pages */}
+            {currentPage === 'bogo-multi-buy' && (
+                <ComingSoon title="BOGO & Multi-Buy" icon={PackagePlus} />
+            )}
+            {currentPage === 'flash-sales' && (
+                <ComingSoon title="Flash Sales" icon={Zap} />
+            )}
+            {currentPage === 'tiered-threshold' && (
+                <ComingSoon title="Tiered & Threshold Discounts" icon={Layers} />
+            )}
+            {currentPage === 'seasonal-holiday' && (
+                <ComingSoon title="Seasonal & Holiday Deals" icon={Calendar} />
+            )}
+            {currentPage === 'volume-pricing' && (
+                <ComingSoon title="Volume Pricing" icon={TrendingUp} />
+            )}
+            {currentPage === 'gift-with-purchase' && (
+                <ComingSoon title="Gift with Purchase" icon={Gift} />
+            )}
+            {currentPage === 'loyalty-rewards' && (
+                <ComingSoon title="Loyalty & Rewards" icon={Star} />
+            )}
+            {currentPage === 'referral-programs' && (
+                <ComingSoon title="Referral Programs" icon={UserPlus} />
+            )}
+
             {currentPage === 'home' && (
-                <div className="p-8">
-                    <h1 className="text-2xl font-bold text-slate-800">Welcome to Woopify</h1>
-                    <p className="text-slate-500 mt-2">Home dashboard coming soon...</p>
-                </div>
+                <Home onTabChange={(tab) => setCurrentPage(tab)} />
             )}
             {currentPage === 'store-settings' && <StoreSettings />}
             {currentPage === 'payment-settings' && <PaymentSettings />}
