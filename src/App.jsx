@@ -3,10 +3,15 @@ import { Layout } from './components/Layout'
 import Products from './views/Products'
 import AddProduct from './views/AddProduct'
 import Orders from './views/Orders'
+import OrderDetail from './views/OrderDetail'
+import Customers from './views/Customers'
+import AddCustomer from './views/AddCustomer'
 
 function App() {
     const [currentPage, setCurrentPage] = useState('products'); // Default to products for now
     const [selectedProduct, setSelectedProduct] = useState(null);
+    const [selectedOrder, setSelectedOrder] = useState(null);
+    const [selectedCustomer, setSelectedCustomer] = useState(null);
 
     const handleEditProduct = (product) => {
         setSelectedProduct(product);
@@ -18,6 +23,16 @@ function App() {
         setCurrentPage('add-product');
     };
 
+    const handleOrderClick = (order) => {
+        setSelectedOrder(order);
+        setCurrentPage('order-detail');
+    };
+
+    const handleEditCustomer = (customer) => {
+        setSelectedCustomer(customer);
+        setCurrentPage('add-customer');
+    };
+
     return (
         <Layout currentTab={currentPage} onTabChange={setCurrentPage}>
             {currentPage === 'products' && (
@@ -26,12 +41,42 @@ function App() {
                     onEditProduct={handleEditProduct}
                 />
             )}
+            {currentPage === 'orders' && (
+                <Orders onOrderClick={handleOrderClick} />
+            )}
+            {currentPage === 'customers' && (
+                <Customers
+                    onCustomerClick={handleEditCustomer}
+                    onAddCustomer={() => {
+                        setSelectedCustomer(null);
+                        setCurrentPage('add-customer');
+                    }}
+                />
+            )}
+            {currentPage === 'order-detail' && (
+                <OrderDetail
+                    order={selectedOrder}
+                    onBack={() => {
+                        setCurrentPage('orders');
+                        setSelectedOrder(null);
+                    }}
+                />
+            )}
             {currentPage === 'add-product' && (
                 <AddProduct
                     product={selectedProduct}
                     onBack={() => {
                         setCurrentPage('products');
                         setSelectedProduct(null);
+                    }}
+                />
+            )}
+            {currentPage === 'add-customer' && (
+                <AddCustomer
+                    customer={selectedCustomer}
+                    onBack={() => {
+                        setCurrentPage('customers');
+                        setSelectedCustomer(null);
                     }}
                 />
             )}

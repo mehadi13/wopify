@@ -18,6 +18,7 @@ const api = {
 
         const mergedOptions = {
             ...options,
+            credentials: 'include',
             headers: {
                 ...defaultHeaders,
                 ...(options.headers || {}),
