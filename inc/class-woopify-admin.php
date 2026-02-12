@@ -31,12 +31,9 @@ class Woopify_Admin
             'manage_options',
             'woopify',
             array($this, 'render_admin_page'),
-            'dashicons-store',
+            WOOPIFY_URL . 'assets/images/logo.png',
             2
         );
-
-        // Hide default WP/Woo menus if needed (Mission 1.1)
-        // For now, let's keep it simple and just focus on the main page.
     }
 
     public function enqueue_assets($hook)
@@ -74,6 +71,7 @@ class Woopify_Admin
         wp_localize_script('woopify-app', 'woopifyData', array(
             'apiUrl' => esc_url_raw(rest_url('wc/v3/')),
             'woopifyApiUrl' => esc_url_raw(rest_url('woopify/v1/')),
+            'pluginUrl' => WOOPIFY_URL,
             'nonce' => wp_create_nonce('wp_rest'),
         ));
     }

@@ -14,21 +14,18 @@ import BannerSettings from './views/BannerSettings.jsx'
 import SalesCountdown from './views/SalesCountdown'
 import FreeShippingBar from './views/FreeShippingBar'
 import StockBar from './views/StockBar'
-import ComingSoon from './views/ComingSoon'
 import Home from './views/Home'
 import Analytics from './views/Analytics'
 import FlashSales from './views/FlashSales'
 import TieredThreshold from './views/TieredThreshold'
 import BogoMultiBuy from './views/BogoMultiBuy'
+import SeasonalHoliday from './views/SeasonalHoliday'
+import VolumePricing from './views/VolumePricing'
+import GiftWithPurchase from './views/GiftWithPurchase'
+import LoyaltyRewards from './views/LoyaltyRewards'
+import ReferralPrograms from './views/ReferralPrograms'
 import {
-    PackagePlus,
-    Zap,
-    Layers,
-    Calendar,
-    TrendingUp,
-    Gift,
-    Star,
-    UserPlus
+    BarChart3
 } from 'lucide-react'
 
 function App() {
@@ -158,19 +155,19 @@ function App() {
                 <TieredThreshold />
             )}
             {currentPage === 'seasonal-holiday' && (
-                <ComingSoon title="Seasonal & Holiday Deals" icon={Calendar} />
+                <SeasonalHoliday />
             )}
             {currentPage === 'volume-pricing' && (
-                <ComingSoon title="Volume Pricing" icon={TrendingUp} />
+                <VolumePricing />
             )}
             {currentPage === 'gift-with-purchase' && (
-                <ComingSoon title="Gift with Purchase" icon={Gift} />
+                <GiftWithPurchase />
             )}
             {currentPage === 'loyalty-rewards' && (
-                <ComingSoon title="Loyalty & Rewards" icon={Star} />
+                <LoyaltyRewards />
             )}
             {currentPage === 'referral-programs' && (
-                <ComingSoon title="Referral Programs" icon={UserPlus} />
+                <ReferralPrograms />
             )}
             {currentPage === 'analytics' && (
                 <Analytics />
