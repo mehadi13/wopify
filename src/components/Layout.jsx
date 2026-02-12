@@ -26,7 +26,8 @@ import {
     Layers,
     Gift,
     Star,
-    UserPlus
+    UserPlus,
+    BarChart3
 } from 'lucide-react'
 import wordpress from '../assets/wordpress.png'
 
@@ -82,7 +83,7 @@ const allPromotionIds = [
 ];
 
 const allMarketingIds = [
-    'announcement-banner', 'free-shipping-bar', 'sales-countdown', 'stock-bar',
+    'announcement-banner', 'free-shipping-bar', 'sales-countdown', 'stock-bar', 'analytics',
     ...allPromotionIds
 ];
 
@@ -351,6 +352,22 @@ export const Sidebar = ({ currentTab, onTabChange, darkMode }) => {
                                 </div>
                             </div>
                         )}
+                        <button
+                            onClick={() => onTabChange('analytics')}
+                            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 group ${currentTab === 'analytics'
+                                ? 'bg-[#2A5378] dark:bg-[#F17450] text-white shadow-lg shadow-[#2A5378]/20 dark:shadow-orange-600/30'
+                                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-gray-200'
+                                }`}
+                        >
+                            <BarChart3
+                                size={18}
+                                className={`transition-colors ${currentTab === 'analytics'
+                                    ? 'text-white'
+                                    : 'text-gray-500 dark:text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300'
+                                    }`}
+                            />
+                            <span className="text-sm font-medium">Analytics</span>
+                        </button>
                     </div>
                 </div>
             </nav>

@@ -16,6 +16,10 @@ import FreeShippingBar from './views/FreeShippingBar'
 import StockBar from './views/StockBar'
 import ComingSoon from './views/ComingSoon'
 import Home from './views/Home'
+import Analytics from './views/Analytics'
+import FlashSales from './views/FlashSales'
+import TieredThreshold from './views/TieredThreshold'
+import BogoMultiBuy from './views/BogoMultiBuy'
 import {
     PackagePlus,
     Zap,
@@ -145,13 +149,13 @@ function App() {
 
             {/* Coming Soon Pages */}
             {currentPage === 'bogo-multi-buy' && (
-                <ComingSoon title="BOGO & Multi-Buy" icon={PackagePlus} />
+                <BogoMultiBuy />
             )}
             {currentPage === 'flash-sales' && (
-                <ComingSoon title="Flash Sales" icon={Zap} />
+                <FlashSales />
             )}
             {currentPage === 'tiered-threshold' && (
-                <ComingSoon title="Tiered & Threshold Discounts" icon={Layers} />
+                <TieredThreshold />
             )}
             {currentPage === 'seasonal-holiday' && (
                 <ComingSoon title="Seasonal & Holiday Deals" icon={Calendar} />
@@ -167,6 +171,9 @@ function App() {
             )}
             {currentPage === 'referral-programs' && (
                 <ComingSoon title="Referral Programs" icon={UserPlus} />
+            )}
+            {currentPage === 'analytics' && (
+                <Analytics />
             )}
 
             {currentPage === 'home' && (

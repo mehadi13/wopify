@@ -49,6 +49,7 @@ const Home = ({ onTabChange }) => {
         { id: 'free-shipping-bar', title: 'Free Shipping Bar', icon: Truck, description: 'Increase average order value' },
         { id: 'sales-countdown', title: 'Sales Countdown', icon: Timer, description: 'Create FOMO with timers' },
         { id: 'stock-bar', title: 'Stock Bar', icon: Zap, description: 'Show real-time inventory' },
+        { id: 'analytics', title: 'Store Analytics', icon: BarChart3, description: 'Track your growth metrics' },
     ];
 
     const upcomingFeatures = [
@@ -58,6 +59,7 @@ const Home = ({ onTabChange }) => {
         { title: 'Volume Pricing', icon: Layers, description: 'Tiered discounts' },
         { title: 'Flash Sales', icon: Clock, description: 'Time-limited deals' },
         { title: 'Referral Programs', icon: Award, description: 'Customer referrals' },
+        { title: 'Advanced Analytics', icon: BarChart3, description: 'Deep insights & reports' },
     ];
 
     const benefits = [
@@ -369,7 +371,7 @@ const Home = ({ onTabChange }) => {
                         <Infinity size={20} className="text-[#2A5378] dark:text-[#F17450]" />
                     </div>
                     <div>
-                        <h4 className="font-bold text-gray-900 dark:text-white">Woopify Pro</h4>
+                        <h4 className="font-bold text-gray-900 dark:text-white">Woopify</h4>
                         <p className="text-xs text-gray-500 dark:text-gray-400">Version 1.0 • Built for WooCommerce 8.5+</p>
                     </div>
                 </div>
