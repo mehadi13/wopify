@@ -8,9 +8,20 @@ import {
     ChevronLeft,
     ChevronRight,
     ChevronDown,
-    Ticket,
-    Megaphone
+    Megaphone,
+    Tag
 } from 'lucide-react'
+
+const allPromotionIds = [
+    'coupons', 'bogo-multi-buy', 'flash-sales', 'tiered-threshold',
+    'seasonal-holiday', 'volume-pricing', 'gift-with-purchase',
+    'loyalty-rewards', 'referral-programs'
+];
+
+const allMarketingIds = [
+    'announcement-banner', 'free-shipping-bar', 'sales-countdown', 'stock-bar',
+    ...allPromotionIds
+];
 
 export const Layout = ({ children, currentTab, onTabChange }) => {
     return (
@@ -32,7 +43,11 @@ export const Sidebar = ({ currentTab, onTabChange }) => {
     );
 
     const [isMarketingOpen, setIsMarketingOpen] = React.useState(
-        currentTab === 'announcement-banner' || currentTab === 'sales-countdown' || currentTab === 'free-shipping-bar' || currentTab === 'stock-bar'
+        allMarketingIds.includes(currentTab)
+    );
+
+    const [isPromotionOpen, setIsPromotionOpen] = React.useState(
+        allPromotionIds.includes(currentTab)
     );
 
     const menuItems = [
@@ -40,7 +55,6 @@ export const Sidebar = ({ currentTab, onTabChange }) => {
         { id: 'orders', icon: ShoppingCart, label: 'Orders' },
         { id: 'products', icon: Package, label: 'Products' },
         { id: 'customers', icon: Users, label: 'Customers' },
-        { id: 'discounts', icon: Ticket, label: 'Discounts' },
     ];
 
     const settingsSubItems = [
@@ -55,6 +69,18 @@ export const Sidebar = ({ currentTab, onTabChange }) => {
         { id: 'stock-bar', label: 'Stock Bar' },
     ];
 
+    const promotionSubItems = [
+        { id: 'coupons', label: 'Coupons' },
+        { id: 'bogo-multi-buy', label: 'BOGO & Multi-Buy' },
+        { id: 'flash-sales', label: 'Flash Sales' },
+        { id: 'tiered-threshold', label: 'Tiered/Threshold' },
+        { id: 'seasonal-holiday', label: 'Seasonal/Holiday' },
+        { id: 'volume-pricing', label: 'Volume Pricing' },
+        { id: 'gift-with-purchase', label: 'Gift with Purchase (GWP)' },
+        { id: 'loyalty-rewards', label: 'Loyalty Rewards' },
+        { id: 'referral-programs', label: 'Referral Programs' },
+    ];
+
     return (
         <div className="w-64 bg-[#1a1c1d] text-white flex flex-col">
             <div className="p-6 flex items-center gap-3">
@@ -64,7 +90,7 @@ export const Sidebar = ({ currentTab, onTabChange }) => {
                 <span className="font-bold text-xl tracking-tight">Woopify</span>
             </div>
 
-            <nav className="flex-1 px-3 mt-4 space-y-1">
+            <nav className="flex-1 px-3 mt-4 space-y-1 overflow-y-auto">
                 {menuItems.map((item) => (
                     <button
                         key={item.id}
@@ -83,7 +109,7 @@ export const Sidebar = ({ currentTab, onTabChange }) => {
                 <div className="space-y-1">
                     <button
                         onClick={() => setIsMarketingOpen(!isMarketingOpen)}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-md transition-colors ${(currentTab === 'announcement-banner' || currentTab === 'sales-countdown' || currentTab === 'free-shipping-bar' || currentTab === 'stock-bar')
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-md transition-colors ${allMarketingIds.includes(currentTab)
                             ? 'text-white'
                             : 'text-slate-400 hover:bg-slate-800 hover:text-white'
                             }`}
@@ -109,6 +135,40 @@ export const Sidebar = ({ currentTab, onTabChange }) => {
                                     {subItem.label}
                                 </button>
                             ))}
+
+                            {/* Nested Promotion submenu */}
+                            <div className="space-y-1">
+                                <button
+                                    onClick={() => setIsPromotionOpen(!isPromotionOpen)}
+                                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-md text-sm transition-colors ${allPromotionIds.includes(currentTab)
+                                        ? 'text-blue-400 font-semibold'
+                                        : 'text-slate-500 hover:text-white hover:bg-slate-800'
+                                        }`}
+                                >
+                                    <div className="flex items-center gap-2">
+                                        <Tag size={14} />
+                                        <span>Promotion</span>
+                                    </div>
+                                    {isPromotionOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                                </button>
+
+                                {isPromotionOpen && (
+                                    <div className="ml-6 space-y-0.5">
+                                        {promotionSubItems.map((subItem) => (
+                                            <button
+                                                key={subItem.id}
+                                                onClick={() => onTabChange(subItem.id)}
+                                                className={`w-full text-left px-3 py-1.5 rounded-md text-xs transition-colors ${currentTab === subItem.id
+                                                    ? 'text-blue-400 font-semibold'
+                                                    : 'text-slate-500 hover:text-white hover:bg-slate-800'
+                                                    }`}
+                                            >
+                                                {subItem.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     )}
                 </div>
@@ -172,16 +232,9 @@ export const TopBar = () => {
             </div>
 
             <div className="flex items-center gap-4">
-                <div className="relative">
-                    <input
-                        type="text"
-                        placeholder="Search..."
-                        className="bg-slate-100 border-none rounded-md px-4 py-1.5 text-sm w-64 focus:ring-2 focus:ring-emerald-500 transition-all"
-                    />
-                </div>
-                <div className="w-8 h-8 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center font-bold text-xs">
-                    JD
-                </div>
+                <a href="index.php" className="w-8 h-8 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center font-bold text-xs">
+                    W
+                </a>
             </div>
         </header>
     )

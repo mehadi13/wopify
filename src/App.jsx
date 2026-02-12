@@ -8,8 +8,8 @@ import Customers from './views/Customers'
 import AddCustomer from './views/AddCustomer'
 import StoreSettings from './views/StoreSettings'
 import PaymentSettings from './views/PaymentSettings'
-import Discounts from './views/Discounts'
-import AddDiscount from './views/AddDiscount'
+import Coupons from './views/Coupons'
+import AddCoupon from './views/AddCoupon'
 import BannerSettings from './views/BannerSettings.jsx'
 import SalesCountdown from './views/SalesCountdown'
 import FreeShippingBar from './views/FreeShippingBar'
@@ -44,7 +44,7 @@ function App() {
 
     const handleEditCoupon = (coupon) => {
         setSelectedCoupon(coupon);
-        setCurrentPage('add-discount');
+        setCurrentPage('add-coupon');
     };
 
     return (
@@ -100,20 +100,20 @@ function App() {
                     }}
                 />
             )}
-            {currentPage === 'discounts' && (
-                <Discounts
-                    onAddDiscount={() => {
+            {currentPage === 'coupons' && (
+                <Coupons
+                    onAddCoupon={() => {
                         setSelectedCoupon(null);
-                        setCurrentPage('add-discount');
+                        setCurrentPage('add-coupon');
                     }}
-                    onEditDiscount={handleEditCoupon}
+                    onEditCoupon={handleEditCoupon}
                 />
             )}
-            {currentPage === 'add-discount' && (
-                <AddDiscount
+            {currentPage === 'add-coupon' && (
+                <AddCoupon
                     coupon={selectedCoupon}
                     onBack={() => {
-                        setCurrentPage('discounts');
+                        setCurrentPage('coupons');
                         setSelectedCoupon(null);
                     }}
                 />

@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useCreateCoupon, useUpdateCoupon } from '../hooks/useCoupons';
 
-const AddDiscount = ({ onBack, coupon = null }) => {
+const AddCoupon = ({ onBack, coupon = null }) => {
     const isEditing = !!coupon;
     const createCoupon = useCreateCoupon();
     const updateCoupon = useUpdateCoupon();
@@ -81,7 +81,7 @@ const AddDiscount = ({ onBack, coupon = null }) => {
                         >
                             <ChevronLeft size={20} />
                         </button>
-                        <h1 className="text-xl font-bold text-slate-900">{isEditing ? 'Edit Discount' : 'Create Discount'}</h1>
+                        <h1 className="text-xl font-bold text-slate-900">{isEditing ? 'Edit Coupon' : 'Create Coupon'}</h1>
                     </div>
                     <div className="flex gap-3">
                         <button
@@ -96,7 +96,7 @@ const AddDiscount = ({ onBack, coupon = null }) => {
                             className="flex items-center gap-2 px-6 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors shadow-sm disabled:opacity-50"
                         >
                             {isPending ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-                            {isEditing ? 'Update Discount' : 'Save Discount'}
+                            {isEditing ? 'Update Coupon' : 'Save Coupon'}
                         </button>
                     </div>
                 </div>
@@ -106,12 +106,12 @@ const AddDiscount = ({ onBack, coupon = null }) => {
                 <form onSubmit={handleSubmit(onSubmit)} className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Left Column */}
                     <div className="lg:col-span-2 space-y-6">
-                        {/* Discount Code Card */}
+                        {/* Coupon Code Card */}
                         <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-6">
                             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                                 <div className="flex items-center gap-2">
                                     <Ticket size={18} className="text-blue-500" />
-                                    <h2 className="text-sm font-semibold">Discount Code</h2>
+                                    <h2 className="text-sm font-semibold">Coupon Code</h2>
                                 </div>
                                 {!isEditing && (
                                     <button
@@ -144,7 +144,7 @@ const AddDiscount = ({ onBack, coupon = null }) => {
                                         >
                                             <option value="percent">Percentage discount</option>
                                             <option value="fixed_cart">Fixed cart discount</option>
-                                            <option value="fixed_product">Fixed product discount</option>
+                                            {/* <option value="fixed_product">Fixed product discount</option> */}
                                         </select>
                                     </div>
                                     <div className="space-y-1.5">
@@ -182,7 +182,7 @@ const AddDiscount = ({ onBack, coupon = null }) => {
                                         className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none transition-all focus:ring-2 focus:ring-blue-500"
                                         placeholder="Unlimited"
                                     />
-                                    <p className="text-[10px] text-slate-400">Times this discount can be used globaly.</p>
+                                    <p className="text-[10px] text-slate-400">Times this coupon can be used globaly.</p>
                                 </div>
                                 <div className="space-y-1.5">
                                     <label className="text-xs font-semibold text-slate-600 uppercase tracking-wider">Limit per Customer</label>
@@ -283,7 +283,7 @@ const AddDiscount = ({ onBack, coupon = null }) => {
                             <div className="absolute top-0 right-0 -tr-y-4 tr-x-4 opacity-10 group-hover:rotate-12 transition-transform">
                                 <Ticket size={120} />
                             </div>
-                            <h2 className="text-xs font-bold uppercase tracking-[2px] text-slate-400 mb-6">Discount Summary</h2>
+                            <h2 className="text-xs font-bold uppercase tracking-[2px] text-slate-400 mb-6">Coupon Summary</h2>
 
                             <div className="space-y-6 relative z-10">
                                 <div className="space-y-1">
@@ -315,4 +315,4 @@ const AddDiscount = ({ onBack, coupon = null }) => {
     );
 };
 
-export default AddDiscount;
+export default AddCoupon;
