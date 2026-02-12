@@ -13,6 +13,7 @@ import AddDiscount from './views/AddDiscount'
 import BannerSettings from './views/BannerSettings.jsx'
 import SalesCountdown from './views/SalesCountdown'
 import FreeShippingBar from './views/FreeShippingBar'
+import StockBar from './views/StockBar'
 
 function App() {
     const [currentPage, setCurrentPage] = useState('products'); // Default to products for now
@@ -125,6 +126,9 @@ function App() {
             )}
             {currentPage === 'sales-countdown' && (
                 <SalesCountdown />
+            )}
+            {currentPage === 'stock-bar' && (
+                <StockBar />
             )}
             {currentPage === 'home' && (
                 <div className="p-8">

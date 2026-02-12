@@ -32,7 +32,7 @@ export const Sidebar = ({ currentTab, onTabChange }) => {
     );
 
     const [isMarketingOpen, setIsMarketingOpen] = React.useState(
-        currentTab === 'announcement-banner' || currentTab === 'sales-countdown' || currentTab === 'free-shipping-bar'
+        currentTab === 'announcement-banner' || currentTab === 'sales-countdown' || currentTab === 'free-shipping-bar' || currentTab === 'stock-bar'
     );
 
     const menuItems = [
@@ -52,6 +52,7 @@ export const Sidebar = ({ currentTab, onTabChange }) => {
         { id: 'announcement-banner', label: 'Announcement Banner' },
         { id: 'free-shipping-bar', label: 'Free Shipping Bar' },
         { id: 'sales-countdown', label: 'Sales Count down Timer' },
+        { id: 'stock-bar', label: 'Stock Bar' },
     ];
 
     return (
@@ -82,7 +83,7 @@ export const Sidebar = ({ currentTab, onTabChange }) => {
                 <div className="space-y-1">
                     <button
                         onClick={() => setIsMarketingOpen(!isMarketingOpen)}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-md transition-colors ${(currentTab === 'announcement-banner' || currentTab === 'sales-countdown' || currentTab === 'free-shipping-bar')
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-md transition-colors ${(currentTab === 'announcement-banner' || currentTab === 'sales-countdown' || currentTab === 'free-shipping-bar' || currentTab === 'stock-bar')
                             ? 'text-white'
                             : 'text-slate-400 hover:bg-slate-800 hover:text-white'
                             }`}
