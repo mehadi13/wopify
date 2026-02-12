@@ -8,12 +8,17 @@ import Customers from './views/Customers'
 import AddCustomer from './views/AddCustomer'
 import StoreSettings from './views/StoreSettings'
 import PaymentSettings from './views/PaymentSettings'
+import Discounts from './views/Discounts'
+import AddDiscount from './views/AddDiscount'
+import BannerSettings from './views/BannerSettings'
+import SalesCountdown from './views/SalesCountdown'
 
 function App() {
     const [currentPage, setCurrentPage] = useState('products'); // Default to products for now
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [selectedCustomer, setSelectedCustomer] = useState(null);
+    const [selectedCoupon, setSelectedCoupon] = useState(null);
 
     const handleEditProduct = (product) => {
         setSelectedProduct(product);
@@ -35,12 +40,18 @@ function App() {
         setCurrentPage('add-customer');
     };
 
+    const handleEditCoupon = (coupon) => {
+        setSelectedCoupon(coupon);
+        setCurrentPage('add-discount');
+    };
+
     return (
         <Layout currentTab={currentPage} onTabChange={(tab) => {
             setCurrentPage(tab);
             setSelectedProduct(null);
             setSelectedOrder(null);
             setSelectedCustomer(null);
+            setSelectedCoupon(null);
         }}>
             {currentPage === 'products' && (
                 <Products
@@ -86,6 +97,30 @@ function App() {
                         setSelectedCustomer(null);
                     }}
                 />
+            )}
+            {currentPage === 'discounts' && (
+                <Discounts
+                    onAddDiscount={() => {
+                        setSelectedCoupon(null);
+                        setCurrentPage('add-discount');
+                    }}
+                    onEditDiscount={handleEditCoupon}
+                />
+            )}
+            {currentPage === 'add-discount' && (
+                <AddDiscount
+                    coupon={selectedCoupon}
+                    onBack={() => {
+                        setCurrentPage('discounts');
+                        setSelectedCoupon(null);
+                    }}
+                />
+            )}
+            {currentPage === 'announcement-banner' && (
+                <BannerSettings />
+            )}
+            {currentPage === 'sales-countdown' && (
+                <SalesCountdown />
             )}
             {currentPage === 'home' && (
                 <div className="p-8">

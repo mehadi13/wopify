@@ -73,6 +73,7 @@ class Woopify_Admin
 
         wp_localize_script('woopify-app', 'woopifyData', array(
             'apiUrl' => esc_url_raw(rest_url('wc/v3/')),
+            'woopifyApiUrl' => esc_url_raw(rest_url('woopify/v1/')),
             'nonce' => wp_create_nonce('wp_rest'),
         ));
     }

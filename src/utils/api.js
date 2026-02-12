@@ -6,7 +6,7 @@ const api = {
         const baseApiUrl = apiUrl.replace('wc/v3/', '');
         const url = endpoint.startsWith('http')
             ? endpoint
-            : (endpoint.includes('wp/v2') ? `${baseApiUrl}${endpoint}` : `${apiUrl}${endpoint}`);
+            : ((endpoint.includes('wp/v2') || endpoint.includes('woopify/v1')) ? `${baseApiUrl}${endpoint}` : `${apiUrl}${endpoint}`);
 
         const defaultHeaders = {
             'X-WP-Nonce': nonce,
