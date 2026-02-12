@@ -54,15 +54,16 @@ const StoreSettings = () => {
 
     return (
         <div className="p-8 max-w-4xl mx-auto">
+            {/* Header */}
             <div className="flex justify-between items-center mb-8">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900">Store Settings</h1>
-                    <p className="text-slate-500 text-sm mt-1">Manage your store's public identity and contact Information.</p>
+                    <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Store Settings</h1>
+                    <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Manage your store's public identity and contact Information.</p>
                 </div>
                 <button
                     onClick={handleSubmit(onSubmit)}
                     disabled={updateSettings.isPending}
-                    className="flex items-center gap-2 px-6 py-2.5 bg-slate-900 text-white rounded-xl text-sm font-semibold hover:bg-slate-800 transition-all shadow-lg shadow-slate-200 disabled:opacity-70"
+                    className="flex items-center gap-2 px-6 py-2.5 bg-[#2A5378] dark:bg-[#F17450] text-white rounded-xl text-sm font-semibold hover:bg-[#1e3e5a] dark:hover:bg-[#e06640] transition-all shadow-lg shadow-gray-200/50 dark:shadow-none disabled:opacity-70"
                 >
                     {updateSettings.isPending ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
                     Save Changes
@@ -71,28 +72,28 @@ const StoreSettings = () => {
 
             <div className="space-y-6">
                 {/* Visual Placeholder for Store Name - usually handled via WP Core settings */}
-                <div className="bg-amber-50 border border-amber-100 p-4 rounded-xl flex items-start gap-3">
-                    <div className="p-2 bg-white rounded-lg shadow-sm">
-                        <Store size={18} className="text-amber-600" />
+                <div className="bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/20 p-4 rounded-xl flex items-start gap-3">
+                    <div className="p-2 bg-white dark:bg-slate-800 rounded-lg shadow-sm dark:shadow-2xl">
+                        <Store size={18} className="text-amber-600 dark:text-amber-400" />
                     </div>
                     <div>
-                        <p className="text-xs font-bold text-amber-900 uppercase tracking-wider">Note</p>
-                        <p className="text-sm text-amber-800">These settings sync directly with WooCommerce. Changes will be visible on your checkout page and customer emails automatically.</p>
+                        <p className="text-xs font-bold text-amber-900 dark:text-amber-500 uppercase tracking-wider">Note</p>
+                        <p className="text-sm text-amber-800 dark:text-amber-600/90">These settings sync directly with WooCommerce. Changes will be visible on your checkout page and customer emails automatically.</p>
                     </div>
                 </div>
 
                 {/* Regional Card */}
-                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center gap-2">
-                        <Store size={18} className="text-blue-500" />
-                        <h2 className="font-semibold text-slate-900 text-sm">Regional Details</h2>
+                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-slate-700/80 shadow-sm dark:shadow-2xl overflow-hidden">
+                    <div className="px-6 py-4 border-b border-gray-100 dark:border-slate-800 bg-gray-50/50 dark:bg-slate-800/40 flex items-center gap-2">
+                        <Store size={18} className="text-[#2A5378] dark:text-[#F17450]" />
+                        <h2 className="font-semibold text-gray-900 dark:text-white text-sm">Regional Details</h2>
                     </div>
                     <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-1.5">
-                            <label className="text-xs font-semibold text-slate-600 uppercase tracking-wider">Currency</label>
+                            <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Currency</label>
                             <select
                                 {...register('currency')}
-                                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-blue-50/50 focus:border-blue-500 transition-all text-sm cursor-pointer"
+                                className="w-full px-4 py-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl outline-none focus:ring-4 focus:ring-[#2A5378]/20 dark:focus:ring-[#F17450]/30 focus:border-[#2A5378] dark:focus:border-[#F17450] transition-all text-sm text-gray-900 dark:text-white cursor-pointer"
                             >
                                 <option value="USD">USD - US Dollar</option>
                                 <option value="EUR">EUR - Euro</option>
@@ -104,42 +105,42 @@ const StoreSettings = () => {
                 </div>
 
                 {/* Business Address Card */}
-                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center gap-2">
-                        <MapPin size={18} className="text-blue-500" />
-                        <h2 className="font-semibold text-slate-900 text-sm">Business Address</h2>
+                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-slate-700/80 shadow-sm dark:shadow-2xl overflow-hidden">
+                    <div className="px-6 py-4 border-b border-gray-100 dark:border-slate-800 bg-gray-50/50 dark:bg-slate-800/40 flex items-center gap-2">
+                        <MapPin size={18} className="text-[#2A5378] dark:text-[#F17450]" />
+                        <h2 className="font-semibold text-gray-900 dark:text-white text-sm">Business Address</h2>
                     </div>
                     <div className="p-6 space-y-6">
                         <div className="space-y-1.5">
-                            <label className="text-xs font-semibold text-slate-600 uppercase tracking-wider">Street Address</label>
+                            <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Street Address</label>
                             <input
                                 {...register('address')}
-                                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-blue-50/50 focus:border-blue-500 transition-all text-sm"
+                                className="w-full px-4 py-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl outline-none focus:ring-4 focus:ring-[#2A5378]/20 dark:focus:ring-[#F17450]/30 focus:border-[#2A5378] dark:focus:border-[#F17450] transition-all text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
                                 placeholder="e.g. 123 Main St"
                             />
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-slate-600 uppercase tracking-wider">City</label>
+                                <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">City</label>
                                 <input
                                     {...register('city')}
-                                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-blue-50/50 focus:border-blue-500 transition-all text-sm"
+                                    className="w-full px-4 py-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl outline-none focus:ring-4 focus:ring-[#2A5378]/20 dark:focus:ring-[#F17450]/30 focus:border-[#2A5378] dark:focus:border-[#F17450] transition-all text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
                                     placeholder="e.g. Dhaka"
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-slate-600 uppercase tracking-wider">Postcode</label>
+                                <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Postcode</label>
                                 <input
                                     {...register('postcode')}
-                                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-blue-50/50 focus:border-blue-500 transition-all text-sm"
+                                    className="w-full px-4 py-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl outline-none focus:ring-4 focus:ring-[#2A5378]/20 dark:focus:ring-[#F17450]/30 focus:border-[#2A5378] dark:focus:border-[#F17450] transition-all text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
                                     placeholder="e.g. 1212"
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-slate-600 uppercase tracking-wider">Country/State</label>
+                                <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Country/State</label>
                                 <input
                                     {...register('country')}
-                                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-blue-50/50 focus:border-blue-500 transition-all text-sm"
+                                    className="w-full px-4 py-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl outline-none focus:ring-4 focus:ring-[#2A5378]/20 dark:focus:ring-[#F17450]/30 focus:border-[#2A5378] dark:focus:border-[#F17450] transition-all text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
                                     placeholder="e.g. BD:DH (Country:State)"
                                 />
                             </div>

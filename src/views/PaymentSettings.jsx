@@ -33,30 +33,35 @@ const PaymentSettings = () => {
         {
             id: 'stripe',
             name: 'Stripe',
-            description: 'Accept credit cards, Apple Pay, and Google Pay.',
+            description: 'Credit cards, Apple Pay, Google Pay',
             logo: '💳',
-            color: 'bg-indigo-50 border-indigo-100',
+            bgLight: 'bg-gradient-to-br from-purple-50 to-indigo-50',
+            borderLight: 'border-purple-200',
+            bgDark: 'dark:from-purple-500/10 dark:to-indigo-500/10',
+            borderDark: 'dark:border-purple-500/20',
+            color: 'bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-500/10 dark:to-indigo-500/10 border-purple-200 dark:border-purple-500/20'
         },
         {
             id: 'paypal',
             name: 'PayPal',
-            description: 'Accept PayPal, Venmo, and major credit cards.',
+            description: 'PayPal, Venmo, credit cards',
             logo: '🅿️',
-            color: 'bg-blue-50 border-blue-100',
+            bgLight: 'bg-gradient-to-br from-blue-50 to-cyan-50',
+            borderLight: 'border-blue-200',
+            bgDark: 'dark:from-blue-500/10 dark:to-cyan-500/10',
+            borderDark: 'dark:border-blue-500/20',
+            color: 'bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-500/10 dark:to-cyan-500/10 border-blue-200 dark:border-blue-500/20'
         },
         {
             id: 'cod',
             name: 'Cash on Delivery',
-            description: 'Let customers pay with cash when they receive their order.',
+            description: 'Pay when you receive your order',
             logo: '💵',
-            color: 'bg-emerald-50 border-emerald-100',
-        },
-        {
-            id: 'bacs',
-            name: 'Direct Bank Transfer',
-            description: 'Take payments manually by providing your bank details.',
-            logo: '🏦',
-            color: 'bg-slate-50 border-slate-100',
+            bgLight: 'bg-gradient-to-br from-emerald-50 to-teal-50',
+            borderLight: 'border-emerald-200',
+            bgDark: 'dark:from-emerald-500/10 dark:to-teal-500/10',
+            borderDark: 'dark:border-emerald-500/20',
+            color: 'bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-500/10 dark:to-teal-500/10 border-emerald-200 dark:border-emerald-500/20'
         }
     ];
 
@@ -70,9 +75,10 @@ const PaymentSettings = () => {
 
     return (
         <div className="p-8 max-w-4xl mx-auto">
+            {/* Header */}
             <div className="mb-8">
-                <h1 className="text-2xl font-bold text-slate-900">Payment Providers</h1>
-                <p className="text-slate-500 text-sm mt-1">Configure how your customers pay for their orders.</p>
+                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Payment Providers</h1>
+                <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Configure how your customers pay for their orders.</p>
             </div>
 
             <div className="grid grid-cols-1 gap-4">
@@ -89,25 +95,37 @@ const PaymentSettings = () => {
                         <div
                             key={method.id}
                             onClick={() => (method.id === 'cod' || method.id === 'stripe' || (method.id === 'paypal' && isSupported)) && setSelectedGateway(method.id)}
-                            className={`group p-6 rounded-2xl border transition-all hover:shadow-md flex items-center justify-between ${method.color} ${(method.id === 'cod' || method.id === 'stripe' || (method.id === 'paypal' && isSupported)) ? 'cursor-pointer' : 'cursor-not-allowed opacity-75'}`}
+                            className={`group p-6 rounded-2xl border transition-all hover:shadow-lg dark:hover:shadow-2xl flex items-center justify-between ${method.color
+                                } ${(method.id === 'cod' || method.id === 'stripe' || (method.id === 'paypal' && isSupported))
+                                    ? 'cursor-pointer'
+                                    : 'cursor-not-allowed opacity-60 dark:opacity-50'
+                                }`}
+                            style={{
+                                backgroundColor: method.bgLight || '',
+                                borderColor: method.borderLight || ''
+                            }}
                         >
                             <div className="flex items-center gap-5">
-                                <div className={`w-14 h-14 rounded-xl bg-white shadow-sm flex items-center justify-center text-2xl`}>
+                                <div className="w-14 h-14 rounded-xl bg-white dark:bg-slate-900 shadow-sm dark:shadow-2xl flex items-center justify-center text-2xl dark:text-white">
                                     {method.logo}
                                 </div>
                                 <div>
                                     <div className="flex items-center gap-2">
-                                        <h3 className="font-bold text-slate-900">{isSupported ? gw.title : method.name}</h3>
+                                        <h3 className="font-bold text-gray-900 dark:text-white">
+                                            {isSupported ? gw.title : method.name}
+                                        </h3>
                                         {isActive && (
-                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-white border border-slate-200 text-[10px] font-bold text-emerald-600 rounded-lg uppercase tracking-wider shadow-sm">
+                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 rounded-lg uppercase tracking-wider shadow-sm dark:shadow-2xl">
                                                 <CheckCircle2 size={10} /> Active
                                             </span>
                                         )}
                                     </div>
-                                    <p className="text-sm text-slate-500 mt-0.5">{isSupported ? gw.description : method.description}</p>
+                                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+                                        {isSupported ? gw.description : method.description}
+                                    </p>
                                 </div>
                             </div>
-                            <button className="p-2 bg-white rounded-lg border border-slate-200 text-slate-400 group-hover:text-slate-900 group-hover:border-slate-300 transition-all shadow-sm">
+                            <button className="p-2 bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 text-gray-400 dark:text-gray-500 group-hover:text-[#2A5378] dark:group-hover:text-[#F17450] group-hover:border-gray-300 dark:group-hover:border-slate-600 transition-all shadow-sm dark:shadow-2xl">
                                 <ChevronRight size={18} />
                             </button>
                         </div>
@@ -116,15 +134,15 @@ const PaymentSettings = () => {
             </div>
 
             {/* Additional Info */}
-            <div className="mt-8 p-6 bg-white border border-slate-200 rounded-2xl shadow-sm">
+            <div className="mt-8 p-6 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700/80 rounded-2xl shadow-sm dark:shadow-2xl">
                 <div className="flex items-center gap-3 mb-4">
-                    <Banknote className="text-amber-500" size={20} />
-                    <h2 className="font-bold text-slate-900">Manual Payment Methods</h2>
+                    <Banknote size={20} className="text-amber-500 dark:text-amber-400" />
+                    <h2 className="font-bold text-gray-900 dark:text-white">Manual Payment Methods</h2>
                 </div>
-                <p className="text-sm text-slate-500 mb-6">
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
                     If you use manual payment methods, you'll need to manually approve orders after confirming receipt of payment.
                 </p>
-                <button className="text-sm font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 transition-colors">
+                <button className="text-sm font-semibold text-[#2A5378] dark:text-[#F17450] hover:text-[#1e3e5a] dark:hover:text-[#ff8b5e] flex items-center gap-1 transition-colors">
                     Add custom payment method
                     <ChevronRight size={16} />
                 </button>

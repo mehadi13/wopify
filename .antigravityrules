@@ -8,3 +8,62 @@
 - Never use hex codes in components; always use Tailwind semantic classes (e.g., bg-surface-primary).
 - ARCHITECTURE: React (Vite) inside a single WordPress Admin Page.
 - API: Use the WooCommerce REST API (v3) for all data operations.
+
+# BRAND COLOR RULES
+- PRIMARY BRAND COLOR: #2A5378 (Dark Blue) - Use for all primary actions, active states, and brand accents in LIGHT MODE.
+- SECONDARY BRAND COLOR: #F17450 (Orange) - Use for all primary actions, active states, and brand accents in DARK MODE.
+- HOVER STATES:
+  - Light Mode: hover:bg-[#1e3e5a] (15% darker than #2A5378)
+  - Dark Mode: dark:hover:bg-[#e06640] (15% darker than #F17450)
+- FOCUS RINGS:
+  - Light Mode: focus:ring-[#2A5378]/20, focus:border-[#2A5378]
+  - Dark Mode: dark:focus:ring-[#F17450]/30, dark:focus:border-[#F17450]
+- CHECKBOXES & TOGGLES:
+  - Light Mode: text-[#2A5378], focus:ring-[#2A5378]
+  - Dark Mode: dark:text-[#F17450], dark:focus:ring-[#F17450]
+- ICONS:
+  - Light Mode: text-[#2A5378] for brand-colored icons
+  - Dark Mode: dark:text-[#F17450] for brand-colored icons
+- STATUS CARDS (Enabled):
+  - Light Mode: bg-[#2A5378]/5, border-[#2A5378]/20
+  - Dark Mode: dark:bg-[#F17450]/10, dark:border-[#F17450]/20
+- LINKS:
+  - Light Mode: text-[#2A5378], hover:text-[#1e3e5a]
+  - Dark Mode: dark:text-[#F17450], dark:hover:text-[#ff8b5e]
+- BUTTONS:
+  - Primary: bg-[#2A5378] dark:bg-[#F17450], hover:bg-[#1e3e5a] dark:hover:bg-[#e06640]
+  - Secondary: Use semantic classes with brand color accents on hover
+
+# SEMANTIC COLOR MAPPING
+- Map brand colors to Tailwind semantic classes in your tailwind.config.js:
+  - primary: '#2A5378'
+  - primary-dark: '#1e3e5a'
+  - primary-light: '#3a6a94'
+  - accent: '#F17450'
+  - accent-dark: '#e06640'
+  - accent-light: '#ff8b5e'
+- Use these semantic classes in components instead of hex codes.
+
+# COMPONENT PATTERNS
+- STATUS CARDS: Enabled state always uses brand color with low opacity
+- SECTION HEADERS: Icons should use brand color
+- ACTIVE STATES: Selected/active items use brand color as background or text
+- HOVER INDICATORS: Interactive elements should transition to brand color on hover
+- PROGRESS BARS: Use brand color for fill
+- EMPTY STATES: Primary action buttons use brand color
+- LOADING SPINNERS: Use brand color
+
+# DARK MODE IMPLEMENTATION
+- Always provide both light and dark mode variants
+- Light mode = default (no dark: prefix)
+- Dark mode = dark: prefix
+- Test both modes before committing
+- Ensure WCAG contrast ratios (4.5:1 minimum) in both modes
+
+# CODE REVIEW CHECKLIST
+- [ ] No hex codes in components (use Tailwind classes)
+- [ ] Both light and dark modes implemented
+- [ ] Brand colors applied according to rules above
+- [ ] Hover states use darker/lighter brand variants
+- [ ] Focus states use brand color rings
+- [ ] Interactive elements show brand color on hover/active
