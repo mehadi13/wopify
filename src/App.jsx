@@ -10,8 +10,9 @@ import StoreSettings from './views/StoreSettings'
 import PaymentSettings from './views/PaymentSettings'
 import Discounts from './views/Discounts'
 import AddDiscount from './views/AddDiscount'
-import BannerSettings from './views/BannerSettings'
+import BannerSettings from './views/BannerSettings.jsx'
 import SalesCountdown from './views/SalesCountdown'
+import FreeShippingBar from './views/FreeShippingBar'
 
 function App() {
     const [currentPage, setCurrentPage] = useState('products'); // Default to products for now
@@ -118,6 +119,9 @@ function App() {
             )}
             {currentPage === 'announcement-banner' && (
                 <BannerSettings />
+            )}
+            {currentPage === 'free-shipping-bar' && (
+                <FreeShippingBar />
             )}
             {currentPage === 'sales-countdown' && (
                 <SalesCountdown />

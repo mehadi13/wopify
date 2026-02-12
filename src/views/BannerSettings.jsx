@@ -18,7 +18,7 @@ const BannerSettings = () => {
     const { register, handleSubmit, reset, watch, formState: { errors } } = useForm();
 
     const currentSettings = settings?.announcement_banner || {};
-    console.log('Banner Settings:', currentSettings);
+    // console.log('Banner Settings:', currentSettings); // Removed debug log
 
     useEffect(() => {
         if (settings) {
