@@ -15,7 +15,7 @@ import { useMarketingSettings, useUpdateMarketingSettings } from '../hooks/useMa
 const BannerSettings = () => {
     const { data: settings, isLoading } = useMarketingSettings();
     const updateSettings = useUpdateMarketingSettings();
-    const { register, handleSubmit, reset, watch, formState: { errors } } = useForm();
+    const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm();
 
     const currentSettings = settings?.announcement_banner || {};
     // console.log('Banner Settings:', currentSettings); // Removed debug log
@@ -203,8 +203,9 @@ const BannerSettings = () => {
                                 <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Background Color</label>
                                 <div className="flex items-center gap-2">
                                     <input
-                                        {...register('bg_color')}
                                         type="color"
+                                        value={watch('bg_color') || '#000000'}
+                                        onChange={(e) => setValue('bg_color', e.target.value)}
                                         className="h-10 w-14 p-0 border-0 rounded-lg cursor-pointer bg-transparent"
                                     />
                                     <input
@@ -218,8 +219,9 @@ const BannerSettings = () => {
                                 <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Text Color</label>
                                 <div className="flex items-center gap-2">
                                     <input
-                                        {...register('text_color')}
                                         type="color"
+                                        value={watch('text_color') || '#ffffff'}
+                                        onChange={(e) => setValue('text_color', e.target.value)}
                                         className="h-10 w-14 p-0 border-0 rounded-lg cursor-pointer bg-transparent"
                                     />
                                     <input

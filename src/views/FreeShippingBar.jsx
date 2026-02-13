@@ -15,7 +15,7 @@ import { useMarketingSettings, useUpdateMarketingSettings } from '../hooks/useMa
 const FreeShippingBar = () => {
     const { data: settings, isLoading } = useMarketingSettings();
     const updateSettings = useUpdateMarketingSettings();
-    const { register, handleSubmit, reset, watch, formState: { errors } } = useForm();
+    const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm();
 
     const currentSettings = settings?.free_shipping_progress_bar || {};
 
@@ -211,8 +211,9 @@ const FreeShippingBar = () => {
                                 <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Container Background</label>
                                 <div className="flex items-center gap-2">
                                     <input
-                                        {...register('bg_color')}
                                         type="color"
+                                        value={watch('bg_color') || '#e0e7ff'}
+                                        onChange={(e) => setValue('bg_color', e.target.value)}
                                         className="h-10 w-14 p-0 border-0 rounded-lg cursor-pointer bg-transparent"
                                     />
                                     <input
@@ -226,8 +227,9 @@ const FreeShippingBar = () => {
                                 <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Text Color</label>
                                 <div className="flex items-center gap-2">
                                     <input
-                                        {...register('text_color')}
                                         type="color"
+                                        value={watch('text_color') || '#334155'}
+                                        onChange={(e) => setValue('text_color', e.target.value)}
                                         className="h-10 w-14 p-0 border-0 rounded-lg cursor-pointer bg-transparent"
                                     />
                                     <input
@@ -241,8 +243,9 @@ const FreeShippingBar = () => {
                                 <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Progress Bar Color</label>
                                 <div className="flex items-center gap-2">
                                     <input
-                                        {...register('progress_bg_color')}
                                         type="color"
+                                        value={watch('progress_bg_color') || '#3b82f6'}
+                                        onChange={(e) => setValue('progress_bg_color', e.target.value)}
                                         className="h-10 w-14 p-0 border-0 rounded-lg cursor-pointer bg-transparent"
                                     />
                                     <input

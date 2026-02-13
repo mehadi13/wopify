@@ -15,7 +15,7 @@ import { useMarketingSettings, useUpdateMarketingSettings } from '../hooks/useMa
 const SalesCountdown = () => {
     const { data: settings, isLoading } = useMarketingSettings();
     const updateSettings = useUpdateMarketingSettings();
-    const { register, handleSubmit, reset, watch, formState: { errors } } = useForm();
+    const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm();
 
     const currentSettings = settings?.sales_countdown_timer || {};
 
@@ -85,14 +85,14 @@ const SalesCountdown = () => {
                 <div className="lg:col-span-2 space-y-6">
                     {/* Status Card */}
                     <div className={`p-6 rounded-2xl border transition-all ${watch('enabled')
-                            ? 'bg-[#2A5378]/5 dark:bg-[#F17450]/10 border-[#2A5378]/20 dark:border-[#F17450]/20'
-                            : 'bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-700/80'
+                        ? 'bg-[#2A5378]/5 dark:bg-[#F17450]/10 border-[#2A5378]/20 dark:border-[#F17450]/20'
+                        : 'bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-700/80'
                         }`}>
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-4">
                                 <div className={`p-3 rounded-xl bg-white dark:bg-slate-900 shadow-sm dark:shadow-2xl ${watch('enabled')
-                                        ? 'text-[#2A5378] dark:text-[#F17450]'
-                                        : 'text-gray-400 dark:text-gray-500'
+                                    ? 'text-[#2A5378] dark:text-[#F17450]'
+                                    : 'text-gray-400 dark:text-gray-500'
                                     }`}>
                                     <Clock size={24} />
                                 </div>
@@ -200,8 +200,9 @@ const SalesCountdown = () => {
                                 <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Background Color</label>
                                 <div className="flex items-center gap-2">
                                     <input
-                                        {...register('bg_color')}
                                         type="color"
+                                        value={watch('bg_color') || '#000000'}
+                                        onChange={(e) => setValue('bg_color', e.target.value)}
                                         className="h-10 w-14 p-0 border-0 rounded-lg cursor-pointer bg-transparent"
                                     />
                                     <input
@@ -215,8 +216,9 @@ const SalesCountdown = () => {
                                 <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Text Color</label>
                                 <div className="flex items-center gap-2">
                                     <input
-                                        {...register('text_color')}
                                         type="color"
+                                        value={watch('text_color') || '#ffffff'}
+                                        onChange={(e) => setValue('text_color', e.target.value)}
                                         className="h-10 w-14 p-0 border-0 rounded-lg cursor-pointer bg-transparent"
                                     />
                                     <input
@@ -230,8 +232,9 @@ const SalesCountdown = () => {
                                 <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Number Color</label>
                                 <div className="flex items-center gap-2">
                                     <input
-                                        {...register('number_color')}
                                         type="color"
+                                        value={watch('number_color') || '#ffffff'}
+                                        onChange={(e) => setValue('number_color', e.target.value)}
                                         className="h-10 w-14 p-0 border-0 rounded-lg cursor-pointer bg-transparent"
                                     />
                                     <input

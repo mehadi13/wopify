@@ -96,8 +96,8 @@ class Woopify_Frontend
 
         echo '<style>
             .woopify-fspb {
-                background-color: ' . $bg_color . ';
-                color: ' . $text_color . ';
+                background-color: ' . $bg_color . ' !important;
+                color: ' . $text_color . ' !important;
                 padding: 15px;
                 border-radius: 8px;
                 margin-bottom: 20px;
@@ -125,7 +125,7 @@ class Woopify_Frontend
                 overflow: hidden;
             }
             .woopify-fspb-bar-fill {
-                background-color: ' . $progress_bg_color . ';
+                background-color: ' . $progress_bg_color . ' !important;
                 height: 100%;
                 border-radius: 999px;
                 transition: width 0.3s ease;
@@ -175,8 +175,8 @@ class Woopify_Frontend
 
         echo '<style>
             .woopify-ab {
-                background-color: ' . $bg_color . ';
-                color: ' . $text_color . ';
+                background-color: ' . $bg_color . ' !important;
+                color: ' . $text_color . ' !important;
                 padding: 10px;
                 text-align: center;
                 font-weight: bold;
@@ -438,9 +438,9 @@ class Woopify_Frontend
 
         echo '<style>
             .woopify-stock-bar {
-                background-color: ' . $bg_color . ';
-                color: ' . $text_color . ';
-                border: 2px solid ' . $border_color . ';
+                background-color: ' . $bg_color . ' !important;
+                color: ' . $text_color . ' !important;
+                border: 2px solid ' . $border_color . ' !important;
                 border-radius: 12px;
                 padding: 16px;
                 margin: 15px 0;
@@ -455,7 +455,6 @@ class Woopify_Frontend
                 width: 8px;
                 height: 8px;
                 border-radius: 50%;
-                background-color: ' . $icon_color . ';
             }
             .woopify-stock-bar-message {
                 font-size: 14px;
@@ -472,13 +471,12 @@ class Woopify_Frontend
             .woopify-stock-bar-progress {
                 width: 100%;
                 height: 8px;
-                background-color: ' . $progress_bar_bg_color . ';
+                background-color: ' . $progress_bar_bg_color . ' !important;
                 border-radius: 999px;
                 overflow: hidden;
             }
             .woopify-stock-bar-progress-fill {
                 height: 100%;
-                background-color: ' . $progress_bar_color . ';
                 border-radius: 999px;
                 transition: width 0.3s ease;
             }
@@ -486,7 +484,7 @@ class Woopify_Frontend
 
         echo '<div class="woopify-stock-bar">';
         echo '<div class="woopify-stock-bar-header">';
-        echo '<div class="woopify-stock-bar-icon"></div>';
+        echo '<div class="woopify-stock-bar-icon" style="background-color: ' . $icon_color . ' !important;"></div>';
         echo '<div class="woopify-stock-bar-message">' . $message . '</div>';
         echo '</div>';
 
@@ -500,7 +498,7 @@ class Woopify_Frontend
 
         if ($show_progress_bar) {
             echo '<div class="woopify-stock-bar-progress">';
-            echo '<div class="woopify-stock-bar-progress-fill" style="width: ' . $progress_percentage . '%"></div>';
+            echo '<div class="woopify-stock-bar-progress-fill" style="width: ' . $progress_percentage . '%; background-color: ' . $progress_bar_color . ' !important;"></div>';
             echo '</div>';
         }
 
