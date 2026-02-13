@@ -110,7 +110,6 @@ const Orders = ({ onOrderClick }) => {
                 {/* Filters/Search */}
                 <div className="p-4 flex flex-wrap gap-3 items-center bg-gray-50/50 dark:bg-slate-800/40">
                     <div className="relative flex-1 min-w-[300px]">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500" size={18} />
                         <input
                             type="text"
                             placeholder="Filter orders..."
@@ -118,6 +117,7 @@ const Orders = ({ onOrderClick }) => {
                             onChange={(e) => setSearchQuery(e.target.value)}
                             className="w-full pl-10 pr-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-blue-500 dark:focus:ring-[#F17450] focus:border-blue-500 dark:focus:border-[#F17450] transition-all outline-none"
                         />
+                        <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500" size={18} />
                     </div>
                     <button className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-700/60 transition-colors">
                         <Filter size={16} className="text-gray-400 dark:text-gray-500" />

@@ -128,15 +128,16 @@ const BannerSettings = () => {
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Free Shipping Goal</label>
                                 <div className="relative">
-                                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
-                                        <DollarSign size={14} />
-                                    </div>
+
                                     <input
                                         {...register('goal_amount', { required: true })}
                                         type="number"
                                         className="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 outline-none focus:ring-4 focus:ring-[#2A5378]/20 dark:focus:ring-[#F17450]/30 focus:border-[#2A5378] dark:focus:border-[#F17450] transition-all font-semibold"
                                         placeholder="100.00"
                                     />
+                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
+                                        <DollarSign size={14} />
+                                    </div>
                                 </div>
                                 <p className="text-[10px] text-gray-400 dark:text-gray-500">Cart total required for free shipping.</p>
                             </div>

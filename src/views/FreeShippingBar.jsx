@@ -92,14 +92,14 @@ const FreeShippingBar = () => {
                 <div className="lg:col-span-2 space-y-6">
                     {/* Status Card */}
                     <div className={`p-6 rounded-2xl border transition-all ${watch('enabled')
-                            ? 'bg-[#2A5378]/5 dark:bg-[#F17450]/10 border-[#2A5378]/20 dark:border-[#F17450]/20'
-                            : 'bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-700/80'
+                        ? 'bg-[#2A5378]/5 dark:bg-[#F17450]/10 border-[#2A5378]/20 dark:border-[#F17450]/20'
+                        : 'bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-700/80'
                         }`}>
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-4">
                                 <div className={`p-3 rounded-xl bg-white dark:bg-slate-900 shadow-sm dark:shadow-2xl ${watch('enabled')
-                                        ? 'text-[#2A5378] dark:text-[#F17450]'
-                                        : 'text-gray-400 dark:text-gray-500'
+                                    ? 'text-[#2A5378] dark:text-[#F17450]'
+                                    : 'text-gray-400 dark:text-gray-500'
                                     }`}>
                                     <Truck size={24} />
                                 </div>
@@ -135,15 +135,16 @@ const FreeShippingBar = () => {
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Free Shipping Goal</label>
                                 <div className="relative">
-                                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
-                                        <DollarSign size={14} />
-                                    </div>
+
                                     <input
                                         {...register('goal_amount', { required: true })}
                                         type="number"
                                         className="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 outline-none focus:ring-4 focus:ring-[#2A5378]/20 dark:focus:ring-[#F17450]/30 focus:border-[#2A5378] dark:focus:border-[#F17450] transition-all font-semibold"
                                         placeholder="100.00"
                                     />
+                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
+                                        <DollarSign size={14} />
+                                    </div>
                                 </div>
                                 <p className="text-[10px] text-gray-400 dark:text-gray-500">Cart total required for free shipping.</p>
                             </div>
