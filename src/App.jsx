@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Layout } from './components/Layout'
 import Products from './views/Products'
 import AddProduct from './views/AddProduct'
@@ -33,40 +33,66 @@ import {
 } from 'lucide-react'
 
 function App() {
-    const [currentPage, setCurrentPage] = useState('home');
+    const getInitialPage = () => {
+        const hash = window.location.hash.replace(/^#\/?/, '').replace(/^\/*/, '');
+        return hash || 'home';
+    };
+
+    const [currentPage, setCurrentPage] = useState(getInitialPage);
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [selectedCustomer, setSelectedCustomer] = useState(null);
     const [selectedCoupon, setSelectedCoupon] = useState(null);
 
+    const navigateTo = (page) => {
+        setCurrentPage(page);
+        window.location.hash = `/${page}`;
+    };
+
+    useEffect(() => {
+        const handleHashChange = () => {
+            const hash = window.location.hash.replace(/^#\/?/, '').replace(/^\/*/, '');
+            if (hash) {
+                setCurrentPage(hash);
+            }
+        };
+
+        if (!window.location.hash || window.location.hash === '#' || window.location.hash === '#/') {
+            window.location.hash = `/${currentPage}`;
+        }
+
+        window.addEventListener('hashchange', handleHashChange);
+        return () => window.removeEventListener('hashchange', handleHashChange);
+    }, []);
+
     const handleEditProduct = (product) => {
         setSelectedProduct(product);
-        setCurrentPage('add-product');
+        navigateTo('add-product');
     };
 
     const handleAddProduct = () => {
         setSelectedProduct(null);
-        setCurrentPage('add-product');
+        navigateTo('add-product');
     };
 
     const handleOrderClick = (order) => {
         setSelectedOrder(order);
-        setCurrentPage('order-detail');
+        navigateTo('order-detail');
     };
 
     const handleEditCustomer = (customer) => {
         setSelectedCustomer(customer);
-        setCurrentPage('add-customer');
+        navigateTo('add-customer');
     };
 
     const handleEditCoupon = (coupon) => {
         setSelectedCoupon(coupon);
-        setCurrentPage('add-coupon');
+        navigateTo('add-coupon');
     };
 
     return (
         <Layout currentTab={currentPage} onTabChange={(tab) => {
-            setCurrentPage(tab);
+            navigateTo(tab);
             setSelectedProduct(null);
             setSelectedOrder(null);
             setSelectedCustomer(null);
@@ -81,12 +107,12 @@ function App() {
             {currentPage === 'orders' && (
                 <Orders
                     onOrderClick={handleOrderClick}
-                    onCreateOrder={() => setCurrentPage('create-order')}
+                    onCreateOrder={() => navigateTo('create-order')}
                 />
             )}
             {currentPage === 'create-order' && (
                 <CreateOrder
-                    onBack={() => setCurrentPage('orders')}
+                    onBack={() => navigateTo('orders')}
                 />
             )}
             {currentPage === 'customers' && (
@@ -94,7 +120,7 @@ function App() {
                     onCustomerClick={handleEditCustomer}
                     onAddCustomer={() => {
                         setSelectedCustomer(null);
-                        setCurrentPage('add-customer');
+                        navigateTo('add-customer');
                     }}
                 />
             )}
@@ -102,7 +128,7 @@ function App() {
                 <OrderDetail
                     order={selectedOrder}
                     onBack={() => {
-                        setCurrentPage('orders');
+                        navigateTo('orders');
                         setSelectedOrder(null);
                     }}
                 />
@@ -111,7 +137,7 @@ function App() {
                 <AddProduct
                     product={selectedProduct}
                     onBack={() => {
-                        setCurrentPage('products');
+                        navigateTo('products');
                         setSelectedProduct(null);
                     }}
                 />
@@ -120,7 +146,7 @@ function App() {
                 <AddCustomer
                     customer={selectedCustomer}
                     onBack={() => {
-                        setCurrentPage('customers');
+                        navigateTo('customers');
                         setSelectedCustomer(null);
                     }}
                 />
@@ -132,7 +158,7 @@ function App() {
                 <AddCoupon
                     coupon={selectedCoupon}
                     onBack={() => {
-                        setCurrentPage('coupons');
+                        navigateTo('coupons');
                         setSelectedCoupon(null);
                     }}
                 />
@@ -180,7 +206,7 @@ function App() {
             )}
 
             {currentPage === 'home' && (
-                <Home onTabChange={(tab) => setCurrentPage(tab)} />
+                <Home onTabChange={(tab) => navigateTo(tab)} />
             )}
             {currentPage === 'store-settings' && <StoreSettings />}
             {currentPage === 'payment-settings' && <PaymentSettings />}
