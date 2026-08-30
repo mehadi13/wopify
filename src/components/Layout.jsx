@@ -147,7 +147,7 @@ export const Sidebar = ({ currentTab, onTabChange, darkMode, isCollapsed }) => {
 
     const marketingSubItems = [
         { id: 'announcement-banner', label: 'Announcement', icon: Megaphone },
-        { id: 'free-shipping-bar', label: 'Free Shipping', icon: Truck },
+        { id: 'free-shipping-bar', label: 'Free Shipping Badge', icon: Truck },
         { id: 'sales-countdown', label: 'Sales Count down', icon: Timer },
         { id: 'stock-bar', label: 'Stock Bar', icon: Boxes },
     ];

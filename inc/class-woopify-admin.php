@@ -12,6 +12,15 @@ class Woopify_Admin
         add_action('admin_menu', array($this, 'add_admin_menu'), 999);
         add_action('admin_enqueue_scripts', array($this, 'enqueue_assets'));
         add_filter('admin_body_class', array($this, 'add_body_class'));
+        add_filter('script_loader_tag', array($this, 'add_module_to_script'), 10, 3);
+    }
+
+    public function add_module_to_script($tag, $handle, $src)
+    {
+        if (in_array($handle, array('woopify-app', 'woopify-vite'), true)) {
+            return '<script type="module" src="' . esc_url($src) . '" id="' . esc_attr($handle) . '-js"></script>' . "\n";
+        }
+        return $tag;
     }
 
     public function add_body_class($classes)

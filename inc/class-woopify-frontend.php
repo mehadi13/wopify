@@ -6,8 +6,13 @@ if (!defined('ABSPATH')) {
 
 class Woopify_Frontend
 {
+    private static $announcement_rendered = false;
+
     public function __construct()
     {
+        add_action('wp_body_open', array($this, 'inject_marketing_features'), 1);
+        add_action('wp_footer', array($this, 'inject_marketing_features'), 1);
+
         add_action('woocommerce_single_product_summary', array($this, 'render_free_shipping_progress_bar'), 35);
         add_action('woocommerce_before_checkout_form', array($this, 'render_free_shipping_progress_bar'), 5);
         add_action('woocommerce_before_cart', array($this, 'render_free_shipping_progress_bar'), 5);
@@ -30,10 +35,15 @@ class Woopify_Frontend
 
     public function inject_marketing_features()
     {
+        if (self::$announcement_rendered) {
+            return;
+        }
+
         $settings = get_option('woopify_settings', array());
 
         // Announcement Banner
         if (isset($settings['announcement_banner']) && !empty($settings['announcement_banner']['enabled'])) {
+            self::$announcement_rendered = true;
             $this->render_announcement_banner($settings['announcement_banner']);
         }
     }
@@ -47,146 +57,157 @@ class Woopify_Frontend
             return;
         }
 
-        $display_on = $config['display_on'] ?? 'both';
-
-        // Page checks
-        $is_product = is_product();
-        $is_checkout = (is_checkout() && !is_wc_endpoint_url('order-received')) || is_cart();
-
-        if ($display_on === 'product' && !$is_product)
+        // 1. Target Page Check
+        $display_on = $config['display_on'] ?? 'all';
+        if ($display_on === 'home' && !is_front_page() && !is_home()) {
             return;
-        if ($display_on === 'checkout' && !$is_checkout)
+        } elseif ($display_on === 'product' && (!function_exists('is_product') || !is_product())) {
             return;
-        if ($display_on === 'both' && !$is_product && !$is_checkout)
+        } elseif ($display_on === 'shop' && (!function_exists('is_shop') || (!is_shop() && !is_product_taxonomy()))) {
             return;
-
-        if (!function_exists('WC') || !WC()->cart) {
+        } elseif ($display_on === 'checkout' && (!function_exists('is_checkout') || (!is_checkout() && !is_cart()))) {
             return;
+        } elseif ($display_on !== 'all' && is_numeric($display_on)) {
+            if (!is_page((int) $display_on)) {
+                return;
+            }
         }
 
-        // Calculate numeric amount safely using WC_Cart properties
-        $current_amount = WC()->cart->subtotal;
+        // 2 & 3. Multi Target Category and Multi Target Product Checks
+        $target_categories = $config['target_categories'] ?? (isset($config['target_category']) ? array($config['target_category']) : array('all'));
+        $target_products = $config['target_products'] ?? (isset($config['target_product']) ? array($config['target_product']) : array('all'));
 
-        // Add tax if prices are displayed inclusive of tax
-        if (wc_prices_include_tax()) {
-            $current_amount += WC()->cart->subtotal_tax;
+        if (!is_array($target_categories)) {
+            $target_categories = array($target_categories);
+        }
+        if (!is_array($target_products)) {
+            $target_products = array($target_products);
         }
 
-        $goal_amount = (float) ($config['goal_amount'] ?? 100);
-        $remaining = $goal_amount - $current_amount;
-        $percentage = min(100, ($current_amount / $goal_amount) * 100);
+        $has_cat_filter = !in_array('all', $target_categories, true) && !empty($target_categories);
+        $has_prod_filter = !in_array('all', $target_products, true) && !empty($target_products);
+
+        if ($has_cat_filter || $has_prod_filter) {
+            $cat_matched = $has_cat_filter ? $this->matches_any_target_category($target_categories) : false;
+            $prod_matched = $has_prod_filter ? $this->matches_any_target_product($target_products) : false;
+
+            if ($has_cat_filter && $has_prod_filter) {
+                if (!$cat_matched && !$prod_matched) {
+                    return;
+                }
+            } elseif ($has_cat_filter && !$cat_matched) {
+                return;
+            } elseif ($has_prod_filter && !$prod_matched) {
+                return;
+            }
+        }
+
+        // Icon Mapping (matching Lucide SVGs)
+        $icon_key = $config['icon'] ?? 'truck';
+        $svg_icons = array(
+            'truck' => '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>',
+            'gift' => '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 4.8 0 0 1 12 8a4.8 4.8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>',
+            'tag' => '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.41 2.41 0 0 0 3.408 0l5.83-5.83a2.41 2.41 0 0 0 0-3.408l-8.704-8.704z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>',
+            'package' => '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
+            'star' => '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+            'sparkles' => '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>',
+            'zap' => '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+            'shield' => '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+            'heart' => '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>'
+        );
+        $icon_svg = $svg_icons[$icon_key] ?? $svg_icons['truck'];
+
+        // Message & Colors
+        $raw_message = $config['message'] ?? $config['initial_message'] ?? 'Free shipping available on this item!';
+        $message = wp_kses_post($raw_message);
 
         $bg_color = esc_attr($config['bg_color'] ?? '#e0e7ff');
-        $text_color = esc_attr($config['text_color'] ?? '#334155');
-        $progress_bg_color = esc_attr($config['progress_bg_color'] ?? '#3b82f6');
-
-        // Messages
-        $initial_message = esc_html($config['initial_message'] ?? 'Free shipping on orders over {amount}!');
-        $progress_message = esc_html($config['progress_message'] ?? 'Add more {amount} to get FREE Shipping');
-        $achieved_message = esc_html($config['achieved_message'] ?? 'Congratulations! You\'ve got free shipping!');
-
-        $message = '';
-        if ($current_amount >= $goal_amount) {
-            $message = $achieved_message;
-        } elseif ($current_amount > 0) {
-            $message = str_replace('{amount}', wc_price($remaining), $progress_message);
-        } else {
-            $message = str_replace('{amount}', wc_price($goal_amount), $initial_message);
-        }
+        $text_color = esc_attr($config['text_color'] ?? '#1e3a8a');
+        $border_color = esc_attr($config['border_color'] ?? '#bfdbfe');
 
         echo '<style>
-            .woopify-fspb {
+            .woopify-fsb {
                 background-color: ' . $bg_color . ' !important;
                 color: ' . $text_color . ' !important;
-                padding: 15px;
-                border-radius: 8px;
-                margin-bottom: 20px;
-                display: flex;
+                border: 1px solid ' . $border_color . ' !important;
+                padding: 10px 16px;
+                border-radius: 12px;
+                margin: 15px 0;
+                display: inline-flex;
                 align-items: center;
-                gap: 15px;
-                font-family: inherit;
+                gap: 10px;
+                font-weight: 600;
+                font-size: 14px;
+                line-height: 1.4;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.05);
             }
-            .woopify-fspb-icon {
-                font-size: 24px;
+            .woopify-fsb-icon {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 6px;
+                border-radius: 8px;
+                background-color: rgba(0, 0, 0, 0.05);
+                flex-shrink: 0;
             }
-            .woopify-fspb-content {
-                flex: 1;
-            }
-            .woopify-fspb-text {
-                font-weight: bold;
-                margin-bottom: 5px;
+            .woopify-fsb-icon svg {
                 display: block;
-            }
-            .woopify-fspb-bar-bg {
-                background-color: rgba(0,0,0,0.1);
-                border-radius: 999px;
-                height: 8px;
-                width: 100%;
-                overflow: hidden;
-            }
-            .woopify-fspb-bar-fill {
-                background-color: ' . $progress_bg_color . ' !important;
-                height: 100%;
-                border-radius: 999px;
-                transition: width 0.3s ease;
+                width: 18px;
+                height: 18px;
+                stroke: currentColor;
             }
         </style>';
 
-        echo '<div class="woopify-fspb">';
-        echo '<div class="woopify-fspb-icon">🚚</div>'; // Simple unicode truck for now
-        echo '<div class="woopify-fspb-content">';
-        echo '<span class="woopify-fspb-text">' . $message . '</span>';
-        if ($current_amount < $goal_amount) {
-            echo '<div class="woopify-fspb-bar-bg"><div class="woopify-fspb-bar-fill" style="width: ' . $percentage . '%"></div></div>';
-        }
-        echo '</div>'; // content
-        echo '</div>'; // main container
+        echo '<div class="woopify-fsb">';
+        echo '<div class="woopify-fsb-icon">' . $icon_svg . '</div>';
+        echo '<span class="woopify-fsb-text">' . $message . '</span>';
+        echo '</div>';
     }
 
     private function render_announcement_banner($config)
     {
-        if (!function_exists('WC') || !WC()->cart) {
-            return;
-        }
+        $display_on = $config['display_on'] ?? 'all';
 
-        $cart_total = WC()->cart->get_cart_subtotal();
-        // Remove currency symbols and non-numeric chars for comparison
-        $current_amount = (float) preg_replace('/[^0-9.]/', '', html_entity_decode(strip_tags($cart_total)));
-        $goal_amount = (float) ($config['goal_amount'] ?? 100);
-        $remaining = $goal_amount - $current_amount;
+        // Check display location
+        if ($display_on === 'home' && !is_front_page() && !is_home()) {
+            return;
+        } elseif ($display_on === 'product' && (!function_exists('is_product') || !is_product())) {
+            return;
+        } elseif ($display_on === 'shop' && (!function_exists('is_shop') || (!is_shop() && !is_product_taxonomy()))) {
+            return;
+        } elseif ($display_on === 'checkout' && (!function_exists('is_checkout') || (!is_checkout() && !is_cart()))) {
+            return;
+        } elseif ($display_on !== 'all' && is_numeric($display_on)) {
+            if (!is_page((int) $display_on)) {
+                return;
+            }
+        }
 
         $bg_color = esc_attr($config['bg_color'] ?? '#000000');
         $text_color = esc_attr($config['text_color'] ?? '#ffffff');
         $position = esc_attr($config['position'] ?? 'top');
 
-        // Messages
-        $initial_message = esc_html($config['initial_message'] ?? 'Free shipping on orders over {amount}!');
-        $progress_message = esc_html($config['progress_message'] ?? 'Only {amount} left for free shipping!');
-        $achieved_message = esc_html($config['achieved_message'] ?? 'Congratulations! You\'ve got free shipping!');
-
-        $message = '';
-        if ($current_amount >= $goal_amount) {
-            $message = $achieved_message;
-        } elseif ($current_amount > 0) {
-            $message = str_replace('{amount}', wc_price($remaining), $progress_message);
-        } else {
-            $message = str_replace('{amount}', wc_price($goal_amount), $initial_message);
-        }
+        // Message
+        $raw_message = $config['message'] ?? $config['initial_message'] ?? 'Welcome to our store! Get 10% off your first order.';
+        $message = wp_kses_post($raw_message);
 
         echo '<style>
             .woopify-ab {
                 background-color: ' . $bg_color . ' !important;
                 color: ' . $text_color . ' !important;
-                padding: 10px;
+                padding: 10px 15px;
                 text-align: center;
                 font-weight: bold;
+                font-size: 14px;
+                line-height: 1.4;
                 position: fixed;
                 width: 100%;
-                z-index: 9999;
+                z-index: 99999;
                 ' . ($position === 'bottom' ? 'bottom: 0;' : 'top: 0;') . '
                 left: 0;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.15);
             }
-            body { ' . ($position === 'top' ? 'padding-top: 40px;' : 'padding-bottom: 40px;') . ' }
+            body { ' . ($position === 'top' ? 'padding-top: 42px !important;' : 'padding-bottom: 42px !important;') . ' }
         </style>';
 
         echo '<div class="woopify-ab">' . $message . '</div>';
@@ -503,5 +524,41 @@ class Woopify_Frontend
         }
 
         echo '</div>';
+    }
+
+    private function matches_any_target_category($cat_ids)
+    {
+        foreach ($cat_ids as $cat_id) {
+            if ($cat_id === 'all') return true;
+            $cat_id = (int) $cat_id;
+            if ($cat_id <= 0) continue;
+
+            if (function_exists('is_product_category') && is_product_category($cat_id)) {
+                return true;
+            }
+            if (function_exists('is_product') && is_product()) {
+                global $post;
+                if ($post && has_term($cat_id, 'product_cat', $post->ID)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private function matches_any_target_product($prod_ids)
+    {
+        if (function_exists('is_product') && is_product()) {
+            global $post;
+            if ($post) {
+                foreach ($prod_ids as $prod_id) {
+                    if ($prod_id === 'all') return true;
+                    if ((int) $post->ID === (int) $prod_id) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 }

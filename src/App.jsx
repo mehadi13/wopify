@@ -4,6 +4,7 @@ import Products from './views/Products'
 import AddProduct from './views/AddProduct'
 import Orders from './views/Orders'
 import OrderDetail from './views/OrderDetail'
+import CreateOrder from './views/CreateOrder'
 import Customers from './views/Customers'
 import AddCustomer from './views/AddCustomer'
 import StoreSettings from './views/StoreSettings'
@@ -24,8 +25,11 @@ import VolumePricing from './views/VolumePricing'
 import GiftWithPurchase from './views/GiftWithPurchase'
 import LoyaltyRewards from './views/LoyaltyRewards'
 import ReferralPrograms from './views/ReferralPrograms'
+import ComingSoon from './views/ComingSoon'
 import {
-    BarChart3
+    BarChart3,
+    Boxes,
+    Ticket
 } from 'lucide-react'
 
 function App() {
@@ -75,7 +79,15 @@ function App() {
                 />
             )}
             {currentPage === 'orders' && (
-                <Orders onOrderClick={handleOrderClick} />
+                <Orders
+                    onOrderClick={handleOrderClick}
+                    onCreateOrder={() => setCurrentPage('create-order')}
+                />
+            )}
+            {currentPage === 'create-order' && (
+                <CreateOrder
+                    onBack={() => setCurrentPage('orders')}
+                />
             )}
             {currentPage === 'customers' && (
                 <Customers
@@ -114,13 +126,7 @@ function App() {
                 />
             )}
             {currentPage === 'coupons' && (
-                <Coupons
-                    onAddCoupon={() => {
-                        setSelectedCoupon(null);
-                        setCurrentPage('add-coupon');
-                    }}
-                    onEditCoupon={handleEditCoupon}
-                />
+                <ComingSoon title="Coupons" icon={Ticket} />
             )}
             {currentPage === 'add-coupon' && (
                 <AddCoupon
@@ -141,7 +147,7 @@ function App() {
                 <SalesCountdown />
             )}
             {currentPage === 'stock-bar' && (
-                <StockBar />
+                <ComingSoon title="Stock Bar" icon={Boxes} />
             )}
 
             {/* Coming Soon Pages */}

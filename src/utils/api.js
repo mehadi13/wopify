@@ -39,6 +39,37 @@ const api = {
         return this.fetch(endpoint, { ...options, method: 'GET' });
     },
 
+    async getPaginated(endpoint, options = {}) {
+        const { apiUrl, nonce } = window.woopifyData || { apiUrl: '/wp-json/wc/v3/', nonce: '' };
+
+        const baseApiUrl = apiUrl.replace('wc/v3/', '');
+        const url = endpoint.startsWith('http')
+            ? endpoint
+            : ((endpoint.includes('wp/v2') || endpoint.includes('woopify/v1')) ? `${baseApiUrl}${endpoint}` : `${apiUrl}${endpoint}`);
+
+        const response = await fetch(url, {
+            ...options,
+            method: 'GET',
+            credentials: 'include',
+            headers: {
+                'X-WP-Nonce': nonce,
+                'Content-Type': 'application/json',
+                ...(options.headers || {}),
+            },
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.message || `API error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        const total = parseInt(response.headers.get('x-wp-total') || '0', 10) || (Array.isArray(data) ? data.length : 0);
+        const totalPages = parseInt(response.headers.get('x-wp-totalpages') || '0', 10) || (total ? Math.ceil(total / 10) : 1);
+
+        return { data, total, totalPages };
+    },
+
     post(endpoint, data, options = {}) {
         return this.fetch(endpoint, {
             ...options,

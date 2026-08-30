@@ -8,14 +8,26 @@ import {
     Image as ImageIcon,
     Tag,
     Package,
-    Plus
+    Plus,
+    Trash2,
+    AlertTriangle,
+    FolderTree,
+    Star
 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import api from '../utils/api';
+import {
+    useCreateProduct,
+    useUpdateProduct,
+    useDeleteProduct,
+    useProductCategories,
+    useProductTags
+} from '../hooks/useProducts';
 
 const AddProduct = ({ onBack, product = null }) => {
     const isEditing = !!product;
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [images, setImages] = useState(product?.images?.map(img => ({
         id: img.id,
         src: img.src,
@@ -23,6 +35,57 @@ const AddProduct = ({ onBack, product = null }) => {
     })) || []);
     const [isUploading, setIsUploading] = useState(false);
     const [isDragging, setIsDragging] = useState(false);
+
+    // WooCommerce Categories & Tags
+    const { data: categoriesList, isLoading: isLoadingCategories } = useProductCategories();
+    const { data: tagsList, isLoading: isLoadingTags } = useProductTags();
+
+    const [selectedCategories, setSelectedCategories] = useState(
+        product?.categories?.map(c => c.id) || []
+    );
+    const [tags, setTags] = useState(
+        product?.tags?.map(t => t.name) || []
+    );
+    const [tagInput, setTagInput] = useState('');
+
+    const createMutation = useCreateProduct();
+    const updateMutation = useUpdateProduct();
+    const deleteMutation = useDeleteProduct();
+
+    const toggleCategory = (catId) => {
+        setSelectedCategories(prev =>
+            prev.includes(catId)
+                ? prev.filter(id => id !== catId)
+                : [...prev, catId]
+        );
+    };
+
+    const handleAddTag = (e) => {
+        if (e.key === 'Enter' || e.key === ',') {
+            e.preventDefault();
+            const trimmed = tagInput.trim().replace(/^,|,$/g, '');
+            if (trimmed && !tags.includes(trimmed)) {
+                setTags([...tags, trimmed]);
+                setTagInput('');
+            }
+        }
+    };
+
+    const handleRemoveTag = (tagToRemove) => {
+        setTags(tags.filter(t => t !== tagToRemove));
+    };
+
+    const handleDeleteProduct = async () => {
+        if (!product?.id) return;
+        try {
+            await deleteMutation.mutateAsync({ id: product.id, force: true });
+            setShowDeleteModal(false);
+            onBack();
+        } catch (error) {
+            console.error('Delete product failed:', error);
+            alert('Failed to delete product: ' + error.message);
+        }
+    };
 
     const { register, handleSubmit, watch, formState: { errors }, reset } = useForm({
         defaultValues: {
@@ -37,7 +100,9 @@ const AddProduct = ({ onBack, product = null }) => {
             stock_quantity: product?.stock_quantity || 0,
             weight: product?.weight || '',
             on_sale: !!product?.sale_price,
-            shipping_required: product?.shipping_required !== false
+            shipping_required: product?.shipping_required !== false,
+            catalog_visibility: product?.catalog_visibility || 'visible',
+            featured: product?.featured || false
         }
     });
 
@@ -98,7 +163,7 @@ const AddProduct = ({ onBack, product = null }) => {
         try {
             const productData = {
                 name: data.title,
-                type: data.type,
+                type: data.type || 'simple',
                 status: data.status,
                 description: data.description,
                 regular_price: data.price.toString(),
@@ -107,14 +172,18 @@ const AddProduct = ({ onBack, product = null }) => {
                 manage_stock: data.manage_stock,
                 stock_quantity: data.stock_quantity ? parseInt(data.stock_quantity) : undefined,
                 weight: data.weight?.toString(),
+                featured: data.featured,
+                catalog_visibility: data.catalog_visibility,
+                categories: selectedCategories.map(id => ({ id })),
+                tags: tags.map(name => ({ name })),
                 images: images.map(img => ({ id: img.id }))
             };
 
             if (isEditing) {
-                await api.put(`products/${product.id}`, productData);
+                await updateMutation.mutateAsync({ id: product.id, data: productData });
                 alert('Product updated successfully!');
             } else {
-                await api.post('products', productData);
+                await createMutation.mutateAsync(productData);
                 alert('Product added successfully!');
             }
             onBack();
@@ -133,6 +202,7 @@ const AddProduct = ({ onBack, product = null }) => {
                 <div className="max-w-5xl mx-auto flex items-center justify-between">
                     <div className="flex items-center gap-4">
                         <button
+                            type="button"
                             onClick={onBack}
                             className="p-2 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg transition-colors text-gray-500 dark:text-gray-400"
                         >
@@ -142,14 +212,26 @@ const AddProduct = ({ onBack, product = null }) => {
                             {isEditing ? 'Edit product' : 'Add product'}
                         </h1>
                     </div>
-                    <div className="flex gap-3">
+                    <div className="flex items-center gap-3">
+                        {isEditing && (
+                            <button
+                                type="button"
+                                onClick={() => setShowDeleteModal(true)}
+                                className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors"
+                            >
+                                <Trash2 size={16} />
+                                Delete product
+                            </button>
+                        )}
                         <button
+                            type="button"
                             onClick={onBack}
                             className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700/60 transition-colors"
                         >
                             Discard
                         </button>
                         <button
+                            type="button"
                             onClick={handleSubmit(onSubmit)}
                             disabled={isSubmitting}
                             className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#2A5378] dark:bg-[#F17450] rounded-lg hover:bg-[#1e3e5a] dark:hover:bg-[#e06640] transition-colors shadow-sm disabled:opacity-50"
@@ -291,7 +373,7 @@ const AddProduct = ({ onBack, product = null }) => {
                                     <div className="relative">
                                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 text-sm">$</span>
                                         <input
-                                            {...register('compare_price')}
+                                            {...register('sale_price')}
                                             type="number"
                                             step="0.01"
                                             placeholder="0.00"
@@ -299,20 +381,6 @@ const AddProduct = ({ onBack, product = null }) => {
                                         />
                                     </div>
                                 </div>
-                            </div>
-                            <div className="pt-4 border-t border-gray-100 dark:border-slate-800">
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Cost per item</label>
-                                <div className="relative">
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 text-sm">$</span>
-                                    <input
-                                        {...register('cost')}
-                                        type="number"
-                                        step="0.01"
-                                        placeholder="0.00"
-                                        className="w-full pl-8 pr-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-[#2A5378] dark:focus:ring-[#F17450] focus:border-[#2A5378] dark:focus:border-[#F17450] outline-none"
-                                    />
-                                </div>
-                                <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1">Customers won't see this</p>
                             </div>
                         </div>
 
@@ -329,9 +397,12 @@ const AddProduct = ({ onBack, product = null }) => {
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Barcode (ISBN, UPC, GTIN, etc.)</label>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Weight (kg)</label>
                                     <input
-                                        {...register('barcode')}
+                                        {...register('weight')}
+                                        type="number"
+                                        step="0.01"
+                                        placeholder="0.0"
                                         className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-[#2A5378] dark:focus:ring-[#F17450] focus:border-[#2A5378] dark:focus:border-[#F17450] outline-none"
                                     />
                                 </div>
@@ -341,9 +412,9 @@ const AddProduct = ({ onBack, product = null }) => {
                                     {...register('manage_stock')}
                                     type="checkbox"
                                     id="manage_stock"
-                                    className="w-4 h-4 text-[#2A5378] dark:text-[#F17450] border-gray-300 dark:border-slate-600 rounded focus:ring-[#2A5378] dark:focus:ring-[#F17450] bg-white dark:bg-slate-800"
+                                    className="w-4 h-4 text-[#2A5378] dark:text-[#F17450] border-gray-300 dark:border-slate-600 rounded focus:ring-[#2A5378] dark:focus:ring-[#F17450] bg-white dark:bg-slate-800 cursor-pointer"
                                 />
-                                <label htmlFor="manage_stock" className="text-sm text-gray-700 dark:text-gray-300">Track quantity</label>
+                                <label htmlFor="manage_stock" className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer">Track quantity</label>
                             </div>
                             {watch('manage_stock') && (
                                 <div className="max-w-xs">
@@ -368,73 +439,188 @@ const AddProduct = ({ onBack, product = null }) => {
                                 {...register('status')}
                                 className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-[#2A5378] dark:focus:ring-[#F17450] focus:border-[#2A5378] dark:focus:border-[#F17450] outline-none cursor-pointer"
                             >
-                                <option value="publish">Active</option>
+                                <option value="publish">Active (Published)</option>
                                 <option value="draft">Draft</option>
-                                <option value="private">Archived</option>
+                                <option value="private">Private (Archived)</option>
                             </select>
                         </div>
 
-                        {/* Product Organization */}
-                        <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-gray-200 dark:border-slate-700/80 shadow-sm dark:shadow-2xl space-y-4">
-                            <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Product Organization</h2>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Type</label>
-                                <input
-                                    {...register('product_type_label')}
-                                    placeholder="e.g. Shoes"
-                                    className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-[#2A5378] dark:focus:ring-[#F17450] focus:border-[#2A5378] dark:focus:border-[#F17450] outline-none"
-                                />
+                        {/* WordPress / WooCommerce Standard Product Organization */}
+                        <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-gray-200 dark:border-slate-700/80 shadow-sm dark:shadow-2xl space-y-5">
+                            <div className="flex items-center gap-2 border-b border-gray-100 dark:border-slate-800 pb-3">
+                                <FolderTree size={18} className="text-[#2A5378] dark:text-[#F17450]" />
+                                <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Product Organization</h2>
                             </div>
+
+                            {/* WooCommerce Product Type */}
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Vendor</label>
-                                <input
-                                    {...register('vendor_label')}
-                                    placeholder="e.g. Nike"
-                                    className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-[#2A5378] dark:focus:ring-[#F17450] focus:border-[#2A5378] dark:focus:border-[#F17450] outline-none"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Collections</label>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Product Type</label>
                                 <select
-                                    {...register('collection')}
-                                    className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-[#2A5378] dark:focus:ring-[#F17450] focus:border-[#2A5378] dark:focus:border-[#F17450] outline-none cursor-pointer"
+                                    {...register('type')}
+                                    className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-[#2A5378] dark:focus:ring-[#F17450] focus:border-[#2A5378] dark:focus:border-[#F17450] outline-none cursor-pointer capitalize"
                                 >
-                                    <option value="homepage">Homepage</option>
+                                    <option value="simple">Simple product</option>
+                                    <option value="grouped">Grouped product</option>
+                                    <option value="external">External / Affiliate product</option>
+                                    <option value="variable">Variable product</option>
                                 </select>
                             </div>
+
+                            {/* WooCommerce Product Categories */}
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Tags</label>
-                                <div className="flex flex-wrap gap-2 p-2 border border-gray-200 dark:border-slate-700 rounded-lg min-h-[42px] bg-white dark:bg-slate-800">
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-gray-300 rounded text-xs font-medium">
-                                        Unisex <X size={12} className="cursor-pointer hover:text-red-500 dark:hover:text-red-400" />
-                                    </span>
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-gray-300 rounded text-xs font-medium">
-                                        Vintage <X size={12} className="cursor-pointer hover:text-red-500 dark:hover:text-red-400" />
-                                    </span>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Product Categories</label>
+                                {isLoadingCategories ? (
+                                    <div className="flex items-center gap-2 text-xs text-gray-400 py-2">
+                                        <Loader2 size={14} className="animate-spin" /> Loading categories...
+                                    </div>
+                                ) : categoriesList?.length > 0 ? (
+                                    <div className="max-h-48 overflow-y-auto space-y-2 p-3 border border-gray-200 dark:border-slate-700 rounded-lg bg-gray-50/50 dark:bg-slate-800/50 custom-scrollbar">
+                                        {categoriesList.map(cat => (
+                                            <label
+                                                key={cat.id}
+                                                className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer hover:text-gray-900 dark:hover:text-white transition-colors"
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    checked={selectedCategories.includes(cat.id)}
+                                                    onChange={() => toggleCategory(cat.id)}
+                                                    className="w-4 h-4 text-[#2A5378] dark:text-[#F17450] border-gray-300 dark:border-slate-600 rounded focus:ring-[#2A5378] dark:focus:ring-[#F17450] bg-white dark:bg-slate-800"
+                                                />
+                                                <span className="truncate">{cat.name}</span>
+                                            </label>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <p className="text-xs text-gray-400 dark:text-gray-500 py-2">No categories found in WooCommerce.</p>
+                                )}
+                            </div>
+
+                            {/* WooCommerce Product Tags */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Product Tags</label>
+                                <div className="flex flex-wrap gap-2 p-2.5 border border-gray-200 dark:border-slate-700 rounded-lg min-h-[46px] bg-white dark:bg-slate-800 focus-within:ring-2 focus-within:ring-[#2A5378] dark:focus-within:ring-[#F17450] focus-within:border-[#2A5378] dark:focus-within:border-[#F17450] transition-all">
+                                    {tags.map((tag, idx) => (
+                                        <span
+                                            key={idx}
+                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 dark:bg-slate-700/80 text-gray-700 dark:text-gray-200 rounded-md text-xs font-medium border border-gray-200/60 dark:border-slate-600/60"
+                                        >
+                                            {tag}
+                                            <X
+                                                size={12}
+                                                onClick={() => handleRemoveTag(tag)}
+                                                className="cursor-pointer hover:text-red-500 dark:hover:text-red-400 transition-colors"
+                                            />
+                                        </span>
+                                    ))}
                                     <input
-                                        placeholder="Add..."
-                                        className="flex-1 outline-none text-sm bg-transparent border-none min-w-[50px] text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
+                                        type="text"
+                                        value={tagInput}
+                                        onChange={(e) => setTagInput(e.target.value)}
+                                        onKeyDown={handleAddTag}
+                                        placeholder={tags.length === 0 ? "Type tag & press Enter..." : "Add tag..."}
+                                        className="flex-1 outline-none text-sm bg-transparent border-none min-w-[100px] text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
                                     />
                                 </div>
+                                <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1">Separate tags with commas or Enter key.</p>
+                            </div>
+
+                            {/* Catalog Visibility */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Catalog Visibility</label>
+                                <select
+                                    {...register('catalog_visibility')}
+                                    className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-[#2A5378] dark:focus:ring-[#F17450] focus:border-[#2A5378] dark:focus:border-[#F17450] outline-none cursor-pointer"
+                                >
+                                    <option value="visible">Shop and search results</option>
+                                    <option value="catalog">Shop only</option>
+                                    <option value="search">Search results only</option>
+                                    <option value="hidden">Hidden</option>
+                                </select>
+                            </div>
+
+                            {/* Featured Product Toggle */}
+                            <div className="pt-2 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between">
+                                <div>
+                                    <span className="text-sm font-medium text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
+                                        <Star size={14} className="text-amber-500 fill-amber-500" />
+                                        Featured product
+                                    </span>
+                                    <p className="text-[11px] text-gray-400 dark:text-gray-500">Feature this product in store highlights</p>
+                                </div>
+                                <input
+                                    type="checkbox"
+                                    {...register('featured')}
+                                    className="w-4 h-4 text-[#2A5378] dark:text-[#F17450] border-gray-300 dark:border-slate-600 rounded focus:ring-[#2A5378] dark:focus:ring-[#F17450] bg-white dark:bg-slate-800 cursor-pointer"
+                                />
                             </div>
                         </div>
 
-                        {/* Online Store */}
-                        <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-gray-200 dark:border-slate-700/80 shadow-sm dark:shadow-2xl">
-                            <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-4">Online Store</h2>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Theme Template</label>
-                                <select
-                                    {...register('template')}
-                                    className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-[#2A5378] dark:focus:ring-[#F17450] focus:border-[#2A5378] dark:focus:border-[#F17450] outline-none cursor-pointer"
+                        {/* Danger Zone */}
+                        {isEditing && (
+                            <div className="bg-red-50/50 dark:bg-red-950/20 p-6 rounded-xl border border-red-200/80 dark:border-red-900/40 shadow-sm">
+                                <h2 className="text-sm font-semibold text-red-700 dark:text-red-400 mb-2 flex items-center gap-2">
+                                    <AlertTriangle size={16} />
+                                    Danger Zone
+                                </h2>
+                                <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">
+                                    Permanently delete this product from your store. This action cannot be undone.
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowDeleteModal(true)}
+                                    className="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 bg-white dark:bg-slate-900 border border-red-200 dark:border-red-900/60 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/60 transition-colors shadow-sm"
                                 >
-                                    <option value="default">Default Product</option>
-                                </select>
+                                    <Trash2 size={16} />
+                                    Delete Product
+                                </button>
                             </div>
-                        </div>
+                        )}
                     </div>
                 </form>
             </main>
+
+            {/* Delete Confirmation Modal */}
+            {showDeleteModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+                    <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+                        <div className="flex items-center gap-4 mb-4">
+                            <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-950/60 flex items-center justify-center text-red-600 dark:text-red-400 flex-shrink-0">
+                                <AlertTriangle size={24} />
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-bold text-gray-900 dark:text-white">Delete Product?</h3>
+                                <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+                                    Are you sure you want to delete <span className="font-semibold text-gray-800 dark:text-gray-200">"{product?.name}"</span>?
+                                </p>
+                            </div>
+                        </div>
+
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mb-6 bg-gray-50 dark:bg-slate-800/60 p-3 rounded-lg border border-gray-100 dark:border-slate-800">
+                            This will permanently remove the product and all associated media from WooCommerce. This action cannot be undone.
+                        </p>
+
+                        <div className="flex justify-end gap-3">
+                            <button
+                                type="button"
+                                onClick={() => setShowDeleteModal(false)}
+                                disabled={deleteMutation.isPending}
+                                className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700/60 transition-colors disabled:opacity-50"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleDeleteProduct}
+                                disabled={deleteMutation.isPending}
+                                className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-500 rounded-lg transition-colors shadow-sm disabled:opacity-50"
+                            >
+                                {deleteMutation.isPending ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
+                                {deleteMutation.isPending ? 'Deleting...' : 'Delete Product'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

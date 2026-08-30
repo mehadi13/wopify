@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     Search,
     ChevronLeft,
@@ -6,55 +6,94 @@ import {
     Loader2,
     AlertCircle,
     ShoppingCart,
-    Filter,
-    ArrowUpDown,
-    Download
+    SlidersHorizontal,
+    RotateCcw,
+    X,
+    Download,
+    Plus
 } from 'lucide-react';
 import { useOrders } from '../hooks/useOrders';
 
-const Orders = ({ onOrderClick }) => {
+const Orders = ({ onOrderClick, onCreateOrder }) => {
     const [activeTab, setActiveTab] = useState('All');
     const [searchQuery, setSearchQuery] = useState('');
+    const [debouncedSearch, setDebouncedSearch] = useState('');
+    const [page, setPage] = useState(1);
+    const [perPage, setPerPage] = useState(10);
+
+    // Standard Filter States
+    const [showFilters, setShowFilters] = useState(false);
+    const [selectedStatus, setSelectedStatus] = useState('');
+    const [orderSort, setOrderSort] = useState('desc');
+
+    // Debounce search query
+    useEffect(() => {
+        const handler = setTimeout(() => {
+            setDebouncedSearch(searchQuery);
+        }, 300);
+        return () => clearTimeout(handler);
+    }, [searchQuery]);
+
+    // Reset to page 1 on tab, search, or filter change
+    useEffect(() => {
+        setPage(1);
+    }, [activeTab, debouncedSearch, perPage, selectedStatus, orderSort]);
 
     const tabs = ['All', 'Unfulfilled', 'Unpaid', 'Open', 'Closed'];
 
     // Map tab to WooCommerce status or filters
-    // Note: unfulfilled/unpaid might require status matching or multi-status queries
     const statusMap = {
         'All': undefined,
-        'Unfulfilled': 'processing', // Woo 'processing' usually means paid but not fulfilled
+        'Unfulfilled': 'processing',
         'Unpaid': 'pending',
         'Open': 'on-hold',
         'Closed': 'completed'
     };
 
-    const { data: orders, isLoading, isError, error } = useOrders({
-        status: statusMap[activeTab],
-        search: searchQuery || undefined
+    const activeFilterCount = [selectedStatus, orderSort !== 'desc' ? orderSort : null].filter(Boolean).length;
+
+    const handleResetFilters = () => {
+        setSelectedStatus('');
+        setOrderSort('desc');
+    };
+
+    const { data: responseData, isLoading, isFetching, isError, error } = useOrders({
+        status: selectedStatus || statusMap[activeTab],
+        search: debouncedSearch || undefined,
+        order: orderSort,
+        orderby: 'date',
+        page,
+        per_page: perPage
     });
+
+    const orders = responseData?.data || (Array.isArray(responseData) ? responseData : []);
+    const total = responseData?.total || (Array.isArray(responseData) ? responseData.length : 0);
+    const totalPages = responseData?.totalPages || 1;
+
+    const startItem = total === 0 ? 0 : (page - 1) * perPage + 1;
+    const endItem = Math.min(page * perPage, total);
 
     const getStatusUI = (status) => {
         switch (status) {
-            case 'completed': return { label: 'Fulfilled', style: 'bg-emerald-50 text-emerald-700 border-emerald-100' };
-            case 'processing': return { label: 'In progress', style: 'bg-blue-50 text-blue-700 border-blue-100' };
-            case 'pending': return { label: 'Pending', style: 'bg-orange-50 text-orange-700 border-orange-100' };
-            case 'on-hold': return { label: 'On hold', style: 'bg-slate-100 text-slate-700 border-slate-200' };
-            case 'cancelled': return { label: 'Cancelled', style: 'bg-red-50 text-red-700 border-red-100' };
-            case 'refunded': return { label: 'Refunded', style: 'bg-slate-100 text-slate-600 border-slate-200' };
-            default: return { label: status, style: 'bg-slate-50 text-slate-600 border-slate-100' };
+            case 'completed': return { label: 'Fulfilled', style: 'bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20' };
+            case 'processing': return { label: 'In progress', style: 'bg-blue-50 text-blue-700 border-blue-100 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20' };
+            case 'pending': return { label: 'Pending', style: 'bg-orange-50 text-orange-700 border-orange-100 dark:bg-orange-500/10 dark:text-orange-400 dark:border-orange-500/20' };
+            case 'on-hold': return { label: 'On hold', style: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-500/10 dark:text-slate-300 dark:border-slate-500/20' };
+            case 'cancelled': return { label: 'Cancelled', style: 'bg-red-50 text-red-700 border-red-100 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20' };
+            case 'refunded': return { label: 'Refunded', style: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/20' };
+            default: return { label: status, style: 'bg-slate-50 text-slate-600 border-slate-100 dark:bg-slate-500/5 dark:text-slate-400 dark:border-slate-500/20' };
         }
     };
 
     const getFinancialStatusUI = (status) => {
-        // Woo doesn't have a direct "Financial Status" like Shopify, but we can infer it
         switch (status) {
             case 'completed':
-            case 'processing': return { label: 'Paid', style: 'bg-emerald-50 text-emerald-700 border-emerald-100' };
+            case 'processing': return { label: 'Paid', style: 'bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20' };
             case 'pending':
-            case 'on-hold': return { label: 'Pending', style: 'bg-orange-50 text-orange-700 border-orange-100' };
-            case 'cancelled': return { label: 'Voided', style: 'bg-slate-100 text-slate-600 border-slate-200' };
-            case 'refunded': return { label: 'Refunded', style: 'bg-slate-100 text-slate-600 border-slate-200' };
-            default: return { label: 'Unknown', style: 'bg-slate-50 text-slate-600 border-slate-100' };
+            case 'on-hold': return { label: 'Pending', style: 'bg-orange-50 text-orange-700 border-orange-100 dark:bg-orange-500/10 dark:text-orange-400 dark:border-orange-500/20' };
+            case 'cancelled': return { label: 'Voided', style: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/20' };
+            case 'refunded': return { label: 'Refunded', style: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/20' };
+            default: return { label: 'Unknown', style: 'bg-slate-50 text-slate-600 border-slate-100 dark:bg-slate-500/5 dark:text-slate-400 dark:border-slate-500/20' };
         }
     };
 
@@ -79,11 +118,11 @@ const Orders = ({ onOrderClick }) => {
             <div className="flex justify-between items-center mb-6">
                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Orders</h1>
                 <div className="flex gap-3">
-                    <button className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-700/60 transition-colors shadow-sm">
-                        <Download size={16} className="text-gray-500 dark:text-gray-400" />
-                        Export
-                    </button>
-                    <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 dark:bg-[#F17450] text-white rounded-lg text-sm font-medium hover:bg-blue-700 dark:hover:bg-[#e06640] transition-colors shadow-sm">
+                    <button
+                        onClick={onCreateOrder}
+                        className="flex items-center gap-2 px-4 py-2 bg-[#2A5378] dark:bg-[#F17450] text-white rounded-lg text-sm font-medium hover:bg-[#2A5378]/90 dark:hover:bg-[#e06640] transition-colors shadow-sm"
+                    >
+                        <Plus size={16} />
                         Create Order
                     </button>
                 </div>
@@ -96,7 +135,10 @@ const Orders = ({ onOrderClick }) => {
                     {tabs.map(tab => (
                         <button
                             key={tab}
-                            onClick={() => setActiveTab(tab)}
+                            onClick={() => {
+                                setActiveTab(tab);
+                                setSelectedStatus('');
+                            }}
                             className={`px-4 py-4 text-sm font-medium border-b-2 transition-all ${activeTab === tab
                                 ? 'border-blue-600 dark:border-[#F17450] text-blue-600 dark:text-[#F17450]'
                                 : 'border-transparent text-gray-500 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-200 dark:hover:border-slate-700'
@@ -107,31 +149,128 @@ const Orders = ({ onOrderClick }) => {
                     ))}
                 </div>
 
-                {/* Filters/Search */}
-                <div className="p-4 flex flex-wrap gap-3 items-center bg-gray-50/50 dark:bg-slate-800/40">
-                    <div className="relative flex-1 min-w-[300px]">
-                        <input
-                            type="text"
-                            placeholder="Filter orders..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-blue-500 dark:focus:ring-[#F17450] focus:border-blue-500 dark:focus:border-[#F17450] transition-all outline-none"
-                        />
-                        <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500" size={18} />
+                {/* Filters/Search Toolbar */}
+                <div className="p-4 bg-gray-50/50 dark:bg-slate-800/40 border-b border-gray-100 dark:border-slate-800 space-y-3">
+                    <div className="flex flex-wrap gap-3 items-center">
+                        <div className="relative flex-1 min-w-[300px]">
+                            <input
+                                type="text"
+                                placeholder="Filter orders..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="w-full pl-10 pr-10 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-blue-500 dark:focus:ring-[#F17450] focus:border-blue-500 dark:focus:border-[#F17450] transition-all outline-none"
+                            />
+                            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                                {isFetching ? (
+                                    <Loader2 className="w-4 h-4 animate-spin text-blue-600 dark:text-[#F17450]" />
+                                ) : (
+                                    <Search className="text-gray-400 dark:text-gray-500" size={18} />
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Standard Filter Icon Button */}
+                        <button
+                            type="button"
+                            onClick={() => setShowFilters(!showFilters)}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-sm border ${
+                                showFilters || activeFilterCount > 0
+                                    ? 'bg-[#2A5378]/10 dark:bg-[#F17450]/15 text-[#2A5378] dark:text-[#F17450] border-[#2A5378]/30 dark:border-[#F17450]/30 font-semibold'
+                                    : 'bg-white dark:bg-slate-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/60'
+                            }`}
+                        >
+                            <SlidersHorizontal size={16} />
+                            Filter
+                            {activeFilterCount > 0 && (
+                                <span className="w-5 h-5 rounded-full bg-[#2A5378] dark:bg-[#F17450] text-white text-xs flex items-center justify-center font-bold">
+                                    {activeFilterCount}
+                                </span>
+                            )}
+                        </button>
                     </div>
-                    <button className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-700/60 transition-colors">
-                        <Filter size={16} className="text-gray-400 dark:text-gray-500" />
-                        Status
-                    </button>
-                    <button className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-700/60 transition-colors">
-                        <ArrowUpDown size={16} className="text-gray-400 dark:text-gray-500" />
-                        Sort
-                    </button>
+
+                    {/* Filter Options Panel */}
+                    {showFilters && (
+                        <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-700 shadow-lg animate-in fade-in slide-in-from-top-2 duration-150 space-y-4">
+                            <div className="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-3">
+                                <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Standard Order Filters</h3>
+                                {activeFilterCount > 0 && (
+                                    <button
+                                        type="button"
+                                        onClick={handleResetFilters}
+                                        className="flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400 hover:underline"
+                                    >
+                                        <RotateCcw size={12} /> Clear all filters
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                                {/* Order Status */}
+                                <div>
+                                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Order Status</label>
+                                    <select
+                                        value={selectedStatus}
+                                        onChange={(e) => setSelectedStatus(e.target.value)}
+                                        className="w-full px-3 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-[#2A5378] dark:focus:ring-[#F17450] outline-none cursor-pointer"
+                                    >
+                                        <option value="">Any Status</option>
+                                        <option value="pending">Pending Payment</option>
+                                        <option value="processing">Processing</option>
+                                        <option value="on-hold">On Hold</option>
+                                        <option value="completed">Completed</option>
+                                        <option value="cancelled">Cancelled</option>
+                                        <option value="refunded">Refunded</option>
+                                        <option value="failed">Failed</option>
+                                    </select>
+                                </div>
+
+                                {/* Order Sort */}
+                                <div>
+                                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Sort By Date</label>
+                                    <select
+                                        value={orderSort}
+                                        onChange={(e) => setOrderSort(e.target.value)}
+                                        className="w-full px-3 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-[#2A5378] dark:focus:ring-[#F17450] outline-none cursor-pointer"
+                                    >
+                                        <option value="desc">Newest First</option>
+                                        <option value="asc">Oldest First</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Active Filters Badges */}
+                    {activeFilterCount > 0 && !showFilters && (
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                            <span className="text-xs text-gray-500 font-medium">Active Filters:</span>
+                            {selectedStatus && (
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-blue-50 dark:bg-slate-800 text-blue-700 dark:text-blue-400 rounded-full text-xs font-medium border border-blue-200 dark:border-slate-700 capitalize">
+                                    Status: {selectedStatus}
+                                    <X size={12} className="cursor-pointer hover:text-red-500" onClick={() => setSelectedStatus('')} />
+                                </span>
+                            )}
+                            {orderSort !== 'desc' && (
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-blue-50 dark:bg-slate-800 text-blue-700 dark:text-blue-400 rounded-full text-xs font-medium border border-blue-200 dark:border-slate-700">
+                                    Sort: Oldest First
+                                    <X size={12} className="cursor-pointer hover:text-red-500" onClick={() => setOrderSort('desc')} />
+                                </span>
+                            )}
+                            <button
+                                type="button"
+                                onClick={handleResetFilters}
+                                className="text-xs text-red-600 dark:text-red-400 hover:underline font-medium ml-1"
+                            >
+                                Clear all
+                            </button>
+                        </div>
+                    )}
                 </div>
 
                 {/* Table */}
                 <div className="overflow-x-auto min-h-[400px] flex flex-col">
-                    {isLoading ? (
+                    {isLoading && !orders ? (
                         <div className="flex-1 flex flex-col items-center justify-center p-12 text-gray-400 dark:text-gray-500">
                             <Loader2 className="w-8 h-8 animate-spin mb-4 text-blue-600 dark:text-[#F17450]" />
                             <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Loading orders...</p>
@@ -146,18 +285,12 @@ const Orders = ({ onOrderClick }) => {
                         <div className="flex-1 flex flex-col items-center justify-center p-12 text-gray-400 dark:text-gray-500 text-center">
                             <ShoppingCart className="w-12 h-12 text-gray-200 dark:text-slate-700 mb-4" />
                             <h3 className="text-gray-900 dark:text-white font-semibold mb-1">No orders found</h3>
-                            <p className="text-sm text-gray-600 dark:text-gray-400 max-w-xs">Your store doesn't have any orders yet.</p>
+                            <p className="text-sm text-gray-600 dark:text-gray-400 max-w-xs">Try adjusting your filters or create a new order.</p>
                         </div>
                     ) : (
                         <table className="w-full text-left border-collapse">
                             <thead>
                                 <tr className="border-b border-gray-100 dark:border-slate-800">
-                                    <th className="w-12 px-6 py-4">
-                                        <input
-                                            type="checkbox"
-                                            className="rounded border-gray-300 dark:border-slate-600 text-blue-600 dark:text-[#F17450] focus:ring-blue-500 dark:focus:ring-[#F17450] bg-white dark:bg-slate-800"
-                                        />
-                                    </th>
                                     <th className="px-6 py-4 text-xs font-semibold text-gray-500 dark:text-gray-500 uppercase tracking-wider">Order</th>
                                     <th className="px-6 py-4 text-xs font-semibold text-gray-500 dark:text-gray-500 uppercase tracking-wider">Date</th>
                                     <th className="px-6 py-4 text-xs font-semibold text-gray-500 dark:text-gray-500 uppercase tracking-wider">Customer</th>
@@ -170,7 +303,7 @@ const Orders = ({ onOrderClick }) => {
                                 {orders?.map(order => {
                                     const financial = getFinancialStatusUI(order.status);
                                     const fulfillment = getStatusUI(order.status);
-                                    const customerName = `${order.billing?.first_name} ${order.billing?.last_name}`.trim() || 'Guest';
+                                    const customerName = `${order.billing?.first_name || ''} ${order.billing?.last_name || ''}`.trim() || 'Guest';
 
                                     return (
                                         <tr
@@ -178,12 +311,6 @@ const Orders = ({ onOrderClick }) => {
                                             onClick={() => onOrderClick?.(order)}
                                             className="hover:bg-gray-50/80 dark:hover:bg-slate-800/60 transition-colors group cursor-pointer"
                                         >
-                                            <td className="px-6 py-4" onClick={(e) => e.stopPropagation()}>
-                                                <input
-                                                    type="checkbox"
-                                                    className="rounded border-gray-300 dark:border-slate-600 text-blue-600 dark:text-[#F17450] focus:ring-blue-500 dark:focus:ring-[#F17450] bg-white dark:bg-slate-800"
-                                                />
-                                            </td>
                                             <td className="px-6 py-4 font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-[#F17450] transition-colors">
                                                 #{order.id}
                                             </td>
@@ -217,20 +344,50 @@ const Orders = ({ onOrderClick }) => {
                     )}
                 </div>
 
-                {/* Footer */}
-                <div className="p-4 flex items-center justify-between bg-gray-50/30 dark:bg-slate-800/40 border-t border-gray-100 dark:border-slate-800">
-                    <div className="text-sm text-gray-500 dark:text-gray-500">
-                        {orders ? (
-                            <>Showing <span className="font-medium text-gray-700 dark:text-gray-300">1-{orders.length}</span> of <span className="font-medium text-gray-700 dark:text-gray-300">many</span> orders</>
-                        ) : 'Loading...'}
+                {/* Footer / Pagination */}
+                <div className="p-4 flex flex-wrap items-center justify-between gap-4 bg-gray-50/30 dark:bg-slate-800/40 border-t border-gray-100 dark:border-slate-800">
+                    <div className="flex items-center gap-4">
+                        <div className="text-sm text-gray-500 dark:text-gray-400">
+                            Showing <span className="font-medium text-gray-700 dark:text-gray-200">{startItem}-{endItem}</span> of <span className="font-medium text-gray-700 dark:text-gray-200">{total}</span> orders
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                            <span>Show:</span>
+                            <select
+                                value={perPage}
+                                onChange={(e) => setPerPage(Number(e.target.value))}
+                                className="px-2 py-1 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-md text-xs font-medium text-gray-700 dark:text-gray-300 focus:outline-none cursor-pointer"
+                            >
+                                <option value={10}>10 per page</option>
+                                <option value={20}>20 per page</option>
+                                <option value={50}>50 per page</option>
+                            </select>
+                        </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <button className="p-2 border border-gray-200 dark:border-slate-700 rounded-md bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700/60 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-all disabled:opacity-50" disabled>
-                            <ChevronLeft size={18} />
-                        </button>
-                        <button className="p-2 border border-gray-200 dark:border-slate-700 rounded-md bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700/60 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-all">
-                            <ChevronRight size={18} />
-                        </button>
+
+                    <div className="flex items-center gap-3">
+                        <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                            Page <span className="text-gray-800 dark:text-gray-200">{page}</span> of <span className="text-gray-800 dark:text-gray-200">{totalPages}</span>
+                        </span>
+                        <div className="flex items-center gap-1">
+                            <button
+                                type="button"
+                                onClick={() => setPage(p => Math.max(1, p - 1))}
+                                disabled={page <= 1 || isFetching}
+                                className="p-2 border border-gray-200 dark:border-slate-700 rounded-md bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700/60 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                                title="Previous Page"
+                            >
+                                <ChevronLeft size={18} />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                                disabled={page >= totalPages || isFetching}
+                                className="p-2 border border-gray-200 dark:border-slate-700 rounded-md bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700/60 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                                title="Next Page"
+                            >
+                                <ChevronRight size={18} />
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

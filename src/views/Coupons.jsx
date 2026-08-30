@@ -44,9 +44,6 @@ const Coupons = ({ onAddCoupon, onEditCoupon }) => {
                     <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Manage coupon codes and automatic coupons.</p>
                 </div>
                 <div className="flex gap-3">
-                    <button className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700/60 transition-colors shadow-sm">
-                        Export
-                    </button>
                     <button
                         onClick={onAddCoupon}
                         className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#2A5378] dark:bg-[#F17450] rounded-lg hover:bg-[#1e3e5a] dark:hover:bg-[#e06640] transition-colors shadow-sm"

@@ -7,30 +7,28 @@ import {
     LayoutTemplate,
     Palette,
     MessageSquare,
-    DollarSign,
-    ArrowRight
+    Globe
 } from 'lucide-react';
 import { useMarketingSettings, useUpdateMarketingSettings } from '../hooks/useMarketing';
+import { usePages } from '../hooks/usePages';
 
 const BannerSettings = () => {
     const { data: settings, isLoading } = useMarketingSettings();
+    const { data: pages = [], isLoading: isLoadingPages } = usePages();
     const updateSettings = useUpdateMarketingSettings();
     const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm();
 
     const currentSettings = settings?.announcement_banner || {};
-    // console.log('Banner Settings:', currentSettings); // Removed debug log
 
     useEffect(() => {
         if (settings) {
             reset({
                 enabled: currentSettings.enabled,
-                goal_amount: currentSettings.goal_amount || 100,
+                display_on: currentSettings.display_on || 'all',
                 position: currentSettings.position || 'top',
                 bg_color: currentSettings.bg_color || '#000000',
                 text_color: currentSettings.text_color || '#ffffff',
-                initial_message: currentSettings.initial_message || 'Free shipping on orders over {amount}!',
-                progress_message: currentSettings.progress_message || 'Only {amount} left for free shipping!',
-                achieved_message: currentSettings.achieved_message || 'Congratulations! You\'ve got free shipping!',
+                message: currentSettings.message || currentSettings.initial_message || 'Welcome to our store! Get 10% off your first order.',
             });
         }
     }, [settings, reset]);
@@ -39,7 +37,6 @@ const BannerSettings = () => {
         updateSettings.mutate({
             announcement_banner: {
                 ...data,
-                // Ensure enabled is boolean or consistent
                 enabled: data.enabled
             }
         }, {
@@ -60,7 +57,7 @@ const BannerSettings = () => {
     // Preview Variables
     const bgColor = watch('bg_color');
     const textColor = watch('text_color');
-    const initialMessage = watch('initial_message')?.replace('{amount}', '$' + watch('goal_amount'));
+    const bannerMessage = watch('message') || 'Welcome to our store! Get 10% off your first order.';
 
     return (
         <div className="p-8 max-w-5xl mx-auto space-y-6">
@@ -68,7 +65,7 @@ const BannerSettings = () => {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Announcement Banner</h1>
-                    <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Motivate customers to spend more by displaying a free shipping goal.</p>
+                    <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Display customized announcement messages across your store pages.</p>
                 </div>
                 <button
                     onClick={handleSubmit(onSubmit)}
@@ -98,7 +95,7 @@ const BannerSettings = () => {
                                 </div>
                                 <div>
                                     <h3 className="font-bold text-gray-900 dark:text-white">Enable Announcement Banner</h3>
-                                    <p className="text-sm text-gray-500 dark:text-gray-400">Show the bar on your store frontend.</p>
+                                    <p className="text-sm text-gray-500 dark:text-gray-400">Show the banner on your store frontend.</p>
                                 </div>
                             </div>
                             <div className="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ring-offset-2 ring-[#2A5378] dark:ring-[#F17450] focus:ring-2 bg-gray-200 dark:bg-slate-700">
@@ -117,7 +114,7 @@ const BannerSettings = () => {
                         </div>
                     </div>
 
-                    {/* Goal & Position */}
+                    {/* General Configuration */}
                     <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-gray-200 dark:border-slate-700/80 shadow-sm dark:shadow-2xl space-y-6">
                         <div className="flex items-center gap-2 border-b border-gray-100 dark:border-slate-800 pb-4">
                             <LayoutTemplate size={18} className="text-[#2A5378] dark:text-[#F17450]" />
@@ -125,22 +122,38 @@ const BannerSettings = () => {
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* Show on Page */}
                             <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Free Shipping Goal</label>
-                                <div className="relative">
-
-                                    <input
-                                        {...register('goal_amount', { required: true })}
-                                        type="number"
-                                        className="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 outline-none focus:ring-4 focus:ring-[#2A5378]/20 dark:focus:ring-[#F17450]/30 focus:border-[#2A5378] dark:focus:border-[#F17450] transition-all font-semibold"
-                                        placeholder="100.00"
-                                    />
-                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
-                                        <DollarSign size={14} />
-                                    </div>
-                                </div>
-                                <p className="text-[10px] text-gray-400 dark:text-gray-500">Cart total required for free shipping.</p>
+                                <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Show on Page</label>
+                                <select
+                                    {...register('display_on')}
+                                    className="w-full px-4 py-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm text-gray-900 dark:text-white outline-none focus:ring-4 focus:ring-[#2A5378]/20 dark:focus:ring-[#F17450]/30 focus:border-[#2A5378] dark:focus:border-[#F17450] transition-all cursor-pointer"
+                                >
+                                    <optgroup label="Standard Templates">
+                                        <option value="all">All Pages</option>
+                                        <option value="home">Home Page Only</option>
+                                        <option value="product">Product Pages Only</option>
+                                        <option value="shop">Shop Page Only</option>
+                                        <option value="checkout">Cart & Checkout Pages Only</option>
+                                    </optgroup>
+                                    {pages.length > 0 && (
+                                        <optgroup label="WordPress Pages">
+                                            {pages.map((p) => {
+                                                const title = p.title?.rendered
+                                                    ? p.title.rendered.replace(/&#8211;/g, '-').replace(/&amp;/g, '&')
+                                                    : `Page #${p.id}`;
+                                                return (
+                                                    <option key={p.id} value={String(p.id)}>
+                                                        {title}
+                                                    </option>
+                                                );
+                                            })}
+                                        </optgroup>
+                                    )}
+                                </select>
                             </div>
+
+                            {/* Position */}
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Position</label>
                                 <select
@@ -161,33 +174,14 @@ const BannerSettings = () => {
                             <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Messages</h2>
                         </div>
 
-                        <div className="space-y-4">
-                            <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Initial Message</label>
-                                <input
-                                    {...register('initial_message')}
-                                    className="w-full px-4 py-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 outline-none focus:ring-4 focus:ring-[#2A5378]/20 dark:focus:ring-[#F17450]/30 focus:border-[#2A5378] dark:focus:border-[#F17450] transition-all"
-                                    placeholder="Free shipping over {amount}!"
-                                />
-                                <p className="text-[10px] text-gray-400 dark:text-gray-500">Shown when cart is empty or low. Use <code className="bg-gray-100 dark:bg-slate-800 px-1 py-0.5 rounded text-gray-800 dark:text-gray-300">{'{amount}'}</code> for the goal.</p>
-                            </div>
-                            <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Progress Message</label>
-                                <input
-                                    {...register('progress_message')}
-                                    className="w-full px-4 py-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 outline-none focus:ring-4 focus:ring-[#2A5378]/20 dark:focus:ring-[#F17450]/30 focus:border-[#2A5378] dark:focus:border-[#F17450] transition-all"
-                                    placeholder="Only {amount} left for free shipping!"
-                                />
-                                <p className="text-[10px] text-gray-400 dark:text-gray-500">Shown when customer adds items. Use <code className="bg-gray-100 dark:bg-slate-800 px-1 py-0.5 rounded text-gray-800 dark:text-gray-300">{'{amount}'}</code> for remaining amount.</p>
-                            </div>
-                            <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Achieved Message</label>
-                                <input
-                                    {...register('achieved_message')}
-                                    className="w-full px-4 py-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 outline-none focus:ring-4 focus:ring-[#2A5378]/20 dark:focus:ring-[#F17450]/30 focus:border-[#2A5378] dark:focus:border-[#F17450] transition-all"
-                                    placeholder="You've got free shipping!"
-                                />
-                            </div>
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Announcement Message</label>
+                            <input
+                                {...register('message', { required: true })}
+                                className="w-full px-4 py-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 outline-none focus:ring-4 focus:ring-[#2A5378]/20 dark:focus:ring-[#F17450]/30 focus:border-[#2A5378] dark:focus:border-[#F17450] transition-all"
+                                placeholder="Free shipping on orders over $50! Use code FREESHIP at checkout."
+                            />
+                            <p className="text-[10px] text-gray-400 dark:text-gray-500">The message displayed in the banner across your store.</p>
                         </div>
                     </div>
 
@@ -257,7 +251,7 @@ const BannerSettings = () => {
                                         }`}
                                     style={{ backgroundColor: bgColor, color: textColor }}
                                 >
-                                    {initialMessage}
+                                    {bannerMessage}
                                 </div>
 
                                 {/* Placeholder Content */}
