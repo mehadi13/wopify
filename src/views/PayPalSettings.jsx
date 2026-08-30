@@ -10,13 +10,16 @@ import {
     ShieldCheck,
     Globe,
     ExternalLink,
-    Info
+    Info,
+    Download
 } from 'lucide-react';
 import { usePaymentGateways, useUpdatePaymentGateway } from '../hooks/useSettings';
+import { useInstallPlugin } from '../hooks/useInstallPlugin';
 
 const PayPalSettings = ({ onBack }) => {
     const { data: gateways, isLoading } = usePaymentGateways();
     const updateGateway = useUpdatePaymentGateway();
+    const installPlugin = useInstallPlugin();
 
     // WooCommerce PayPal Gateway IDs:
     // 'paypal' - Legacy PayPal Standard
@@ -100,21 +103,37 @@ const PayPalSettings = ({ onBack }) => {
     if (!paypalGateway) {
         return (
             <div className="p-8 max-w-4xl mx-auto text-center">
-                <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-gray-200 dark:border-slate-700/80 shadow-sm dark:shadow-2xl inline-block">
+                <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-gray-200 dark:border-slate-700/80 shadow-sm dark:shadow-2xl inline-block max-w-md">
                     <AlertCircle size={48} className="text-amber-500 dark:text-amber-400 mx-auto mb-4" />
                     <h2 className="text-xl font-bold text-gray-900 dark:text-white">PayPal Gateway Not Found</h2>
-                    <p className="text-gray-500 dark:text-gray-400 mt-2 max-w-sm">No supported PayPal gateway was detected. Please ensure a PayPal plugin is active in your WordPress dashboard.</p>
-                    <button
-                        onClick={onBack}
-                        className="mt-6 px-6 py-2 bg-[#2A5378] dark:bg-[#F17450] text-white rounded-xl text-sm font-semibold hover:bg-[#1e3e5a] dark:hover:bg-[#e06640] transition-colors"
-                    >
-                        Go Back
-                    </button>
-                    {gateways && (
-                        <div className="mt-8 pt-8 border-t border-gray-100 dark:border-slate-800">
-                            <p className="text-xs text-gray-400 dark:text-gray-500 font-mono">Available Gateways: {gateways.map(g => g.id).join(', ')}</p>
-                        </div>
-                    )}
+                    <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm leading-relaxed">
+                        No supported PayPal gateway was detected. Install the official WooCommerce PayPal Payments plugin to configure it here.
+                    </p>
+                    <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <button
+                            onClick={() => {
+                                installPlugin.mutate('woocommerce-paypal-payments', {
+                                    onSuccess: () => {
+                                        window.location.reload();
+                                    },
+                                    onError: (err) => {
+                                        alert(err.message || 'Failed to install plugin.');
+                                    }
+                                });
+                            }}
+                            disabled={installPlugin.isPending}
+                            className="w-full sm:w-auto px-6 py-2.5 bg-[#2A5378] dark:bg-[#F17450] text-white rounded-xl text-sm font-semibold hover:bg-[#1e3e5a] dark:hover:bg-[#e06640] transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-70"
+                        >
+                            {installPlugin.isPending ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+                            {installPlugin.isPending ? 'Installing & Activating...' : 'Install & Activate Plugin'}
+                        </button>
+                        <button
+                            onClick={onBack}
+                            className="w-full sm:w-auto px-6 py-2.5 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-semibold hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors border border-gray-200 dark:border-slate-700"
+                        >
+                            Go Back
+                        </button>
+                    </div>
                 </div>
             </div>
         );

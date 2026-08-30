@@ -8,13 +8,16 @@ import {
     AlertCircle,
     Key,
     Globe,
-    ExternalLink
+    ExternalLink,
+    Download
 } from 'lucide-react';
 import { usePaymentGateways, useUpdatePaymentGateway } from '../hooks/useSettings';
+import { useInstallPlugin } from '../hooks/useInstallPlugin';
 
 const StripeSettings = ({ onBack }) => {
     const { data: gateways, isLoading } = usePaymentGateways();
     const updateGateway = useUpdatePaymentGateway();
+    const installPlugin = useInstallPlugin();
 
     // Official WooCommerce Stripe Gateway ID is usually 'stripe'
     const stripeGateway = gateways?.find(g => g.id === 'stripe');
@@ -68,16 +71,37 @@ const StripeSettings = ({ onBack }) => {
     if (!stripeGateway) {
         return (
             <div className="p-8 max-w-4xl mx-auto text-center">
-                <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-gray-200 dark:border-slate-700/80 shadow-sm dark:shadow-2xl inline-block">
+                <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-gray-200 dark:border-slate-700/80 shadow-sm dark:shadow-2xl inline-block max-w-md">
                     <AlertCircle size={48} className="text-amber-500 dark:text-amber-400 mx-auto mb-4" />
                     <h2 className="text-xl font-bold text-gray-900 dark:text-white">Stripe Plugin Not Found</h2>
-                    <p className="text-gray-500 dark:text-gray-400 mt-2 max-w-sm">The official WooCommerce Stripe Gateway plugin needs to be installed and activated to configure it here.</p>
-                    <button
-                        onClick={onBack}
-                        className="mt-6 px-6 py-2 bg-[#2A5378] dark:bg-[#F17450] text-white rounded-xl text-sm font-semibold hover:bg-[#1e3e5a] dark:hover:bg-[#e06640] transition-colors"
-                    >
-                        Go Back
-                    </button>
+                    <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm leading-relaxed">
+                        The official WooCommerce Stripe Gateway plugin needs to be installed and activated to configure it here.
+                    </p>
+                    <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <button
+                            onClick={() => {
+                                installPlugin.mutate('woocommerce-gateway-stripe', {
+                                    onSuccess: () => {
+                                        window.location.reload();
+                                    },
+                                    onError: (err) => {
+                                        alert(err.message || 'Failed to install plugin.');
+                                    }
+                                });
+                            }}
+                            disabled={installPlugin.isPending}
+                            className="w-full sm:w-auto px-6 py-2.5 bg-[#2A5378] dark:bg-[#F17450] text-white rounded-xl text-sm font-semibold hover:bg-[#1e3e5a] dark:hover:bg-[#e06640] transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-70"
+                        >
+                            {installPlugin.isPending ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+                            {installPlugin.isPending ? 'Installing & Activating...' : 'Install & Activate Plugin'}
+                        </button>
+                        <button
+                            onClick={onBack}
+                            className="w-full sm:w-auto px-6 py-2.5 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-semibold hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors border border-gray-200 dark:border-slate-700"
+                        >
+                            Go Back
+                        </button>
+                    </div>
                 </div>
             </div>
         );
@@ -126,15 +150,15 @@ const StripeSettings = ({ onBack }) => {
             <main className="flex-1 p-8 overflow-y-auto">
                 <form onSubmit={handleSubmit(onSubmit)} className="max-w-4xl mx-auto space-y-6 pb-12">
                     {/* Status Card */}
-                    <div className={`p-6 rounded-2xl border transition-all ${watch('enabled')
-                        ? 'bg-[#2A5378]/5 dark:bg-[#F17450]/10 border-[#2A5378]/20 dark:border-[#F17450]/20'
+                    <div className={`p-6 rounded-2xl border transition-all duration-300 ${watch('enabled')
+                        ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-500/30 shadow-sm'
                         : 'bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-700/80'
                         }`}>
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-4">
-                                <div className={`p-3 rounded-xl bg-white dark:bg-slate-900 shadow-sm dark:shadow-2xl ${watch('enabled')
-                                    ? 'text-[#2A5378] dark:text-[#F17450]'
-                                    : 'text-gray-400 dark:text-gray-500'
+                                <div className={`p-3 rounded-xl transition-colors ${watch('enabled')
+                                    ? 'bg-emerald-500 text-white shadow-md'
+                                    : 'bg-gray-100 dark:bg-slate-800 text-gray-400 dark:text-gray-500'
                                     }`}>
                                     <CreditCard size={24} />
                                 </div>

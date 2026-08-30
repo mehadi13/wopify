@@ -26,6 +26,7 @@ import GiftWithPurchase from './views/GiftWithPurchase'
 import LoyaltyRewards from './views/LoyaltyRewards'
 import ReferralPrograms from './views/ReferralPrograms'
 import ComingSoon from './views/ComingSoon'
+import { WooCommerceRequired } from './components/WooCommerceRequired'
 import {
     BarChart3,
     Boxes,
@@ -33,6 +34,9 @@ import {
 } from 'lucide-react'
 
 function App() {
+    const isWcActiveInitial = window.woopifyData?.isWooCommerceActive ?? true;
+    const [isWooCommerceActive, setIsWooCommerceActive] = useState(isWcActiveInitial);
+
     const getInitialPage = () => {
         const hash = window.location.hash.replace(/^#\/?/, '').replace(/^\/*/, '');
         return hash || 'home';
@@ -43,6 +47,10 @@ function App() {
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [selectedCustomer, setSelectedCustomer] = useState(null);
     const [selectedCoupon, setSelectedCoupon] = useState(null);
+
+    if (!isWooCommerceActive) {
+        return <WooCommerceRequired onActivated={() => setIsWooCommerceActive(true)} />;
+    }
 
     const navigateTo = (page) => {
         setCurrentPage(page);

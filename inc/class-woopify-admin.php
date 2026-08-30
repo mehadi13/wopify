@@ -89,6 +89,7 @@ class Woopify_Admin
             'woopifyApiUrl' => esc_url_raw(rest_url('woopify/v1/')),
             'pluginUrl' => WOOPIFY_URL,
             'userData' => $user_data,
+            'isWooCommerceActive' => class_exists('WooCommerce'),
             'nonce' => wp_create_nonce('wp_rest'),
         ));
     }
