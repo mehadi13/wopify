@@ -6,10 +6,13 @@ import './index.css'
 
 const queryClient = new QueryClient()
 
-ReactDOM.createRoot(document.getElementById('woopify-root')).render(
-    <React.StrictMode>
-        <QueryClientProvider client={queryClient}>
-            <App />
-        </QueryClientProvider>
-    </React.StrictMode>,
-)
+const rootElement = document.getElementById('wopify-root') || document.getElementById('woopify-root');
+if (rootElement) {
+    ReactDOM.createRoot(rootElement).render(
+        <React.StrictMode>
+            <QueryClientProvider client={queryClient}>
+                <App />
+            </QueryClientProvider>
+        </React.StrictMode>,
+    )
+}

@@ -3,9 +3,9 @@ import api from '../utils/api';
 
 export const useMarketingSettings = () => {
     return useQuery({
-        queryKey: ['woopify_settings'],
+        queryKey: ['wopify_settings'],
         queryFn: async () => {
-            const response = await api.get('woopify/v1/settings');
+            const response = await api.get('wopify/v1/settings');
             return response || {};
         },
     });
@@ -14,9 +14,9 @@ export const useMarketingSettings = () => {
 export const useUpdateMarketingSettings = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: (data) => api.post('woopify/v1/settings', data),
+        mutationFn: (data) => api.post('wopify/v1/settings', data),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['woopify_settings'] });
+            queryClient.invalidateQueries({ queryKey: ['wopify_settings'] });
         },
     });
 };

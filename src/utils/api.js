@@ -1,12 +1,12 @@
 const api = {
     async fetch(endpoint, options = {}) {
-        const { apiUrl, nonce } = window.woopifyData || { apiUrl: '/wp-json/wc/v3/', nonce: '' };
+        const { apiUrl, nonce } = window.wopifyData || window.woopifyData || { apiUrl: '/wp-json/wc/v3/', nonce: '' };
 
         // Base API URL is usually /wp-json/
         const baseApiUrl = apiUrl.replace('wc/v3/', '');
         const url = endpoint.startsWith('http')
             ? endpoint
-            : ((endpoint.includes('wp/v2') || endpoint.includes('woopify/v1')) ? `${baseApiUrl}${endpoint}` : `${apiUrl}${endpoint}`);
+            : ((endpoint.includes('wp/v2') || endpoint.includes('wopify/v1') || endpoint.includes('woopify/v1')) ? `${baseApiUrl}${endpoint}` : `${apiUrl}${endpoint}`);
 
         const defaultHeaders = {
             'X-WP-Nonce': nonce,
@@ -40,12 +40,12 @@ const api = {
     },
 
     async getPaginated(endpoint, options = {}) {
-        const { apiUrl, nonce } = window.woopifyData || { apiUrl: '/wp-json/wc/v3/', nonce: '' };
+        const { apiUrl, nonce } = window.wopifyData || window.woopifyData || { apiUrl: '/wp-json/wc/v3/', nonce: '' };
 
         const baseApiUrl = apiUrl.replace('wc/v3/', '');
         const url = endpoint.startsWith('http')
             ? endpoint
-            : ((endpoint.includes('wp/v2') || endpoint.includes('woopify/v1')) ? `${baseApiUrl}${endpoint}` : `${apiUrl}${endpoint}`);
+            : ((endpoint.includes('wp/v2') || endpoint.includes('wopify/v1') || endpoint.includes('woopify/v1')) ? `${baseApiUrl}${endpoint}` : `${apiUrl}${endpoint}`);
 
         const response = await fetch(url, {
             ...options,

@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class Woopify_Frontend
+class Wopify_Frontend
 {
     private static $announcement_rendered = false;
 
@@ -39,7 +39,7 @@ class Woopify_Frontend
             return;
         }
 
-        $settings = get_option('woopify_settings', array());
+        $settings = get_option('wopify_settings', get_option('woopify_settings', array()));
 
         // Announcement Banner
         if (isset($settings['announcement_banner']) && !empty($settings['announcement_banner']['enabled'])) {
@@ -50,7 +50,7 @@ class Woopify_Frontend
 
     public function render_free_shipping_progress_bar()
     {
-        $settings = get_option('woopify_settings', array());
+        $settings = get_option('wopify_settings', get_option('woopify_settings', array()));
         $config = $settings['free_shipping_progress_bar'] ?? [];
 
         if (empty($config['enabled'])) {
@@ -127,9 +127,9 @@ class Woopify_Frontend
 
         echo '<style>
             .woopify-fsb {
-                background-color: ' . $bg_color . ' !important;
-                color: ' . $text_color . ' !important;
-                border: 1px solid ' . $border_color . ' !important;
+                background-color: ' . esc_attr($bg_color) . ' !important;
+                color: ' . esc_attr($text_color) . ' !important;
+                border: 1px solid ' . esc_attr($border_color) . ' !important;
                 padding: 10px 16px;
                 border-radius: 12px;
                 margin: 15px 0;
@@ -159,8 +159,9 @@ class Woopify_Frontend
         </style>';
 
         echo '<div class="woopify-fsb">';
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Pre-sanitized SVG icon string.
         echo '<div class="woopify-fsb-icon">' . $icon_svg . '</div>';
-        echo '<span class="woopify-fsb-text">' . $message . '</span>';
+        echo '<span class="woopify-fsb-text">' . wp_kses_post($message) . '</span>';
         echo '</div>';
     }
 
@@ -193,8 +194,8 @@ class Woopify_Frontend
 
         echo '<style>
             .woopify-ab {
-                background-color: ' . $bg_color . ' !important;
-                color: ' . $text_color . ' !important;
+                background-color: ' . esc_attr($bg_color) . ' !important;
+                color: ' . esc_attr($text_color) . ' !important;
                 padding: 10px 15px;
                 text-align: center;
                 font-weight: bold;
@@ -210,7 +211,7 @@ class Woopify_Frontend
             body { ' . ($position === 'top' ? 'padding-top: 42px !important;' : 'padding-bottom: 42px !important;') . ' }
         </style>';
 
-        echo '<div class="woopify-ab">' . $message . '</div>';
+        echo '<div class="woopify-ab">' . wp_kses_post($message) . '</div>';
     }
 
     public function render_sales_countdown_timer()
@@ -236,7 +237,7 @@ class Woopify_Frontend
             return;
         }
 
-        $settings = get_option('woopify_settings', array());
+        $settings = get_option('wopify_settings', get_option('woopify_settings', array()));
         $config = $settings['sales_countdown_timer'] ?? [];
 
         if (empty($config['enabled'])) {
@@ -278,8 +279,8 @@ class Woopify_Frontend
 
         echo '<style>
             .woopify-countdown {
-                background-color: ' . $bg_color . ';
-                color: ' . $text_color . ';
+                background-color: ' . esc_attr($bg_color) . ';
+                color: ' . esc_attr($text_color) . ';
                 padding: 20px;
                 border-radius: 16px;
                 margin: 15px 0;
@@ -308,7 +309,7 @@ class Woopify_Frontend
                 font-size: 28px;
                 font-weight: 700;
                 line-height: 1;
-                color: ' . $number_color . ';
+                color: ' . esc_attr($number_color) . ';
                 font-variant-numeric: tabular-nums;
             }
             .woopify-countdown-label {
@@ -325,8 +326,8 @@ class Woopify_Frontend
             }
         </style>';
 
-        echo '<div class="woopify-countdown" id="' . $unique_id . '">';
-        echo '<div class="woopify-countdown-title">' . $title . '</div>';
+        echo '<div class="woopify-countdown" id="' . esc_attr($unique_id) . '">';
+        echo '<div class="woopify-countdown-title">' . esc_html($title) . '</div>';
         echo '<div class="woopify-countdown-timer">';
         echo '<div class="woopify-countdown-segment"><span class="woopify-countdown-number" data-unit="days">00</span><span class="woopify-countdown-label">Days</span></div>';
         echo '<span class="woopify-countdown-separator">:</span>';
@@ -342,7 +343,7 @@ class Woopify_Frontend
         echo '<script>
         (function() {
             var endTime = new Date("' . esc_js($end_datetime) . '").getTime();
-            var container = document.getElementById("' . $unique_id . '");
+            var container = document.getElementById("' . esc_js($unique_id) . '");
             
             function updateCountdown() {
                 var now = new Date().getTime();
@@ -393,7 +394,7 @@ class Woopify_Frontend
             return;
         }
 
-        $settings = get_option('woopify_settings', array());
+        $settings = get_option('wopify_settings', get_option('woopify_settings', array()));
         $config = $settings['stock_bar'] ?? [];
 
         if (empty($config['enabled'])) {
@@ -459,9 +460,9 @@ class Woopify_Frontend
 
         echo '<style>
             .woopify-stock-bar {
-                background-color: ' . $bg_color . ' !important;
-                color: ' . $text_color . ' !important;
-                border: 2px solid ' . $border_color . ' !important;
+                background-color: ' . esc_attr($bg_color) . ' !important;
+                color: ' . esc_attr($text_color) . ' !important;
+                border: 2px solid ' . esc_attr($border_color) . ' !important;
                 border-radius: 12px;
                 padding: 16px;
                 margin: 15px 0;
@@ -492,7 +493,7 @@ class Woopify_Frontend
             .woopify-stock-bar-progress {
                 width: 100%;
                 height: 8px;
-                background-color: ' . $progress_bar_bg_color . ' !important;
+                background-color: ' . esc_attr($progress_bar_bg_color) . ' !important;
                 border-radius: 999px;
                 overflow: hidden;
             }
@@ -505,8 +506,8 @@ class Woopify_Frontend
 
         echo '<div class="woopify-stock-bar">';
         echo '<div class="woopify-stock-bar-header">';
-        echo '<div class="woopify-stock-bar-icon" style="background-color: ' . $icon_color . ' !important;"></div>';
-        echo '<div class="woopify-stock-bar-message">' . $message . '</div>';
+        echo '<div class="woopify-stock-bar-icon" style="background-color: ' . esc_attr($icon_color) . ' !important;"></div>';
+        echo '<div class="woopify-stock-bar-message">' . esc_html($message) . '</div>';
         echo '</div>';
 
         if ($show_total_sold) {
@@ -519,7 +520,7 @@ class Woopify_Frontend
 
         if ($show_progress_bar) {
             echo '<div class="woopify-stock-bar-progress">';
-            echo '<div class="woopify-stock-bar-progress-fill" style="width: ' . $progress_percentage . '%; background-color: ' . $progress_bar_color . ' !important;"></div>';
+            echo '<div class="woopify-stock-bar-progress-fill" style="width: ' . esc_attr($progress_percentage) . '%; background-color: ' . esc_attr($progress_bar_color) . ' !important;"></div>';
             echo '</div>';
         }
 

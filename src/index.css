@@ -1,11 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
@@ -20,21 +18,29 @@
 }
 
 /* Full Screen Hijack */
+body.wopify-active #wpadminbar,
 body.woopify-active #wpadminbar,
+body.wopify-active #adminmenuback,
 body.woopify-active #adminmenuback,
+body.wopify-active #adminmenuwrap,
 body.woopify-active #adminmenuwrap,
+body.wopify-active #footer-upgrade,
 body.woopify-active #footer-upgrade,
+body.wopify-active #wpfooter,
 body.woopify-active #wpfooter {
   display: none !important;
 }
 
+body.wopify-active #wpcontent,
 body.woopify-active #wpcontent,
+body.wopify-active #wpbody-content,
 body.woopify-active #wpbody-content {
   margin-left: 0 !important;
   padding: 0 !important;
   width: 100% !important;
 }
 
+body.wopify-active #wpbody,
 body.woopify-active #wpbody {
   padding-top: 0 !important;
 }
@@ -58,11 +64,15 @@ body.woopify-active #wpbody {
   @apply bg-slate-200/20 rounded-full hover:bg-slate-200/30 transition-colors;
 }
 
-#woopify-root {
+#wopify-root {
   width: 100vw;
   height: 100vh;
   position: fixed;
   top: 0;
   left: 0;
   z-index: 99999;
+}
+
+#woopify-root {
+  display: none !important;
 }

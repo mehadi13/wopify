@@ -6,7 +6,7 @@ export const useInstallPlugin = () => {
 
     return useMutation({
         mutationFn: async (slug) => {
-            return await api.post('woopify/v1/install-plugin', { slug });
+            return await api.post('wopify/v1/install-plugin', { slug });
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['payment-gateways'] });

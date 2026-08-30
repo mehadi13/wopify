@@ -172,7 +172,7 @@ export const Sidebar = ({ currentTab, onTabChange, darkMode, isCollapsed }) => {
                     <div className="p-1 rounded-lg bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-gray-700">
                         <WoopifyLogo />
                     </div>
-                    {!isCollapsed && <span className="text-xl font-black tracking-tight text-[#2A5378]">Woo<span className="text-[#F17450]">pify</span></span>}
+                    {!isCollapsed && <span className="text-xl font-black tracking-tight text-[#2A5378]">Wop<span className="text-[#F17450]">ify</span></span>}
                 </div>
             </div>
 
@@ -388,15 +388,15 @@ export const Sidebar = ({ currentTab, onTabChange, darkMode, isCollapsed }) => {
             <div className="p-4 border-t border-gray-200 dark:border-gray-700/50 bg-gray-50/80 dark:bg-slate-800/40 mt-auto">
                 <div className="flex items-center gap-3 px-3 py-2">
                     <div className="w-9 h-9 rounded-full overflow-hidden shadow-lg border border-white/20 dark:border-white/10 flex-shrink-0">
-                        {window.woopifyData?.userData?.avatar ? (
+                        {(window.wopifyData || window.woopifyData)?.userData?.avatar ? (
                             <img
-                                src={window.woopifyData.userData.avatar}
-                                alt={window.woopifyData.userData.name}
+                                src={(window.wopifyData || window.woopifyData).userData.avatar}
+                                alt={(window.wopifyData || window.woopifyData).userData.name}
                                 className="w-full h-full object-cover"
                             />
                         ) : (
                             <div className="w-full h-full bg-gradient-to-br from-[#F17450] to-orange-600 flex items-center justify-center text-xs font-bold text-white">
-                                {window.woopifyData?.userData?.name?.substring(0, 2).toUpperCase() || 'WP'}
+                                {(window.wopifyData || window.woopifyData)?.userData?.name?.substring(0, 2).toUpperCase() || 'WP'}
                             </div>
                         )}
                     </div>
@@ -404,10 +404,10 @@ export const Sidebar = ({ currentTab, onTabChange, darkMode, isCollapsed }) => {
                         {!isCollapsed && (
                             <>
                                 <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
-                                    {window.woopifyData?.userData?.name || 'Admin'}
+                                    {(window.wopifyData || window.woopifyData)?.userData?.name || 'Admin'}
                                 </p>
                                 <p className="text-[10px] uppercase font-bold tracking-wider text-gray-500 dark:text-gray-500 truncate">
-                                    {window.woopifyData?.userData?.role || 'Store Manager'}
+                                    {(window.wopifyData || window.woopifyData)?.userData?.role || 'Store Manager'}
                                 </p>
                             </>
                         )}
@@ -449,7 +449,7 @@ export const TopBar = ({ darkMode, setDarkMode, toggleSidebar }) => {
 
                 <a href="index.php" className="p-2 transition-all hover:scale-105" title="Exit to WordPress Admin">
                     <img
-                        src={`${window.woopifyData?.pluginUrl || ''}assets/images/wordpress.png`}
+                        src={`${(window.wopifyData || window.woopifyData)?.pluginUrl || ''}assets/images/wordpress.png`}
                         alt="WordPress"
                         className="w-6 h-6 object-contain grayscale hover:grayscale-0 transition-all opacity-80 hover:opacity-100"
                     />

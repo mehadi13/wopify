@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class Woopify_Rest_Api
+class Wopify_Rest_Api
 {
     public function __construct()
     {
@@ -13,19 +13,19 @@ class Woopify_Rest_Api
 
     public function register_routes()
     {
-        register_rest_route('woopify/v1', '/settings', array(
+        register_rest_route('wopify/v1', '/settings', array(
             'methods' => 'GET',
             'callback' => array($this, 'get_settings'),
             'permission_callback' => array($this, 'check_permission'),
         ));
 
-        register_rest_route('woopify/v1', '/settings', array(
+        register_rest_route('wopify/v1', '/settings', array(
             'methods' => 'POST',
             'callback' => array($this, 'update_settings'),
             'permission_callback' => array($this, 'check_permission'),
         ));
 
-        register_rest_route('woopify/v1', '/install-plugin', array(
+        register_rest_route('wopify/v1', '/install-plugin', array(
             'methods' => 'POST',
             'callback' => array($this, 'install_plugin'),
             'permission_callback' => array($this, 'check_permission'),
@@ -39,20 +39,42 @@ class Woopify_Rest_Api
 
     public function get_settings($request)
     {
-        $settings = get_option('woopify_settings', array());
+        $settings = get_option('wopify_settings', get_option('woopify_settings', array()));
         return rest_ensure_response($settings);
     }
 
     public function update_settings($request)
     {
         $params = $request->get_json_params();
-        $current_settings = get_option('woopify_settings', array());
+        if (!is_array($params)) {
+            return new WP_Error('invalid_payload', 'Invalid settings payload', array('status' => 400));
+        }
 
-        $new_settings = array_merge($current_settings, $params);
+        $sanitized_params = $this->sanitize_deep($params);
+        $current_settings = get_option('wopify_settings', get_option('woopify_settings', array()));
+        if (!is_array($current_settings)) {
+            $current_settings = array();
+        }
 
-        update_option('woopify_settings', $new_settings);
+        $new_settings = array_merge($current_settings, $sanitized_params);
+        update_option('wopify_settings', $new_settings);
 
         return rest_ensure_response($new_settings);
+    }
+
+    private function sanitize_deep($data)
+    {
+        if (is_array($data)) {
+            foreach ($data as $key => $value) {
+                $data[$key] = $this->sanitize_deep($value);
+            }
+            return $data;
+        } elseif (is_string($data)) {
+            return sanitize_text_field($data);
+        } elseif (is_bool($data) || is_numeric($data) || is_null($data)) {
+            return $data;
+        }
+        return sanitize_text_field((string) $data);
     }
 
     public function install_plugin($request)
