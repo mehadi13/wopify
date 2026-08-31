@@ -73,7 +73,7 @@ const CODSettings = ({ onBack }) => {
     }
 
     return (
-        <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-slate-950">
+        <div className="min-h-full flex flex-col bg-gray-50 dark:bg-slate-950">
             {/* Top Navigation */}
             <div className="bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-800 px-8 py-4 sticky top-0 z-10">
                 <div className="max-w-4xl mx-auto flex items-center justify-between">
@@ -110,7 +110,7 @@ const CODSettings = ({ onBack }) => {
                 </div>
             </div>
 
-            <main className="flex-1 p-8 overflow-y-auto">
+            <div className="flex-1 p-8">
                 <form onSubmit={handleSubmit(onSubmit)} className="max-w-4xl mx-auto space-y-6">
                     {/* Status Card */}
                     <div className={`p-6 rounded-2xl border transition-all ${watch('enabled')
@@ -191,7 +191,7 @@ const CODSettings = ({ onBack }) => {
                         </div>
                     </div>
                 </form>
-            </main>
+            </div>
         </div>
     );
 };

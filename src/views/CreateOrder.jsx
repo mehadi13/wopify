@@ -181,7 +181,7 @@ const CreateOrder = ({ onBack }) => {
     };
 
     return (
-        <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-slate-950">
+        <div className="min-h-full flex flex-col bg-gray-50 dark:bg-slate-950">
             {/* Top Bar */}
             <div className="bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-800 px-8 py-4 sticky top-0 z-10">
                 <div className="max-w-5xl mx-auto flex items-center justify-between">
@@ -222,7 +222,7 @@ const CreateOrder = ({ onBack }) => {
             </div>
 
             {/* Main Form */}
-            <main className="flex-1 p-8 overflow-y-auto">
+            <div className="flex-1 p-8">
                 <form onSubmit={handleSubmit(onSubmit)} className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Left Column (Line Items & Payment) */}
                     <div className="lg:col-span-2 space-y-6">
@@ -558,7 +558,7 @@ const CreateOrder = ({ onBack }) => {
                         </div>
                     </div>
                 </form>
-            </main>
+            </div>
         </div>
     );
 };

@@ -112,7 +112,7 @@ export const Layout = ({ children, currentTab, onTabChange }) => {
                     setDarkMode={setDarkMode}
                     toggleSidebar={() => setSidebarCollapsed(!sidebarCollapsed)}
                 />
-                <main className="flex-1 overflow-y-auto">
+                <main className="flex-1 overflow-y-auto custom-scrollbar">
                     {children}
                 </main>
             </div>

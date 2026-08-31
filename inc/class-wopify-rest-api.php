@@ -30,6 +30,12 @@ class Wopify_Rest_Api
             'callback' => array($this, 'install_plugin'),
             'permission_callback' => array($this, 'check_permission'),
         ));
+
+        register_rest_route('wopify/v1', '/stats', array(
+            'methods' => 'GET',
+            'callback' => array($this, 'get_stats'),
+            'permission_callback' => array($this, 'check_permission'),
+        ));
     }
 
     public function check_permission()
@@ -137,6 +143,95 @@ class Wopify_Rest_Api
         return rest_ensure_response(array(
             'success' => true,
             'message' => 'Plugin installed and activated successfully.'
+        ));
+    }
+
+    public function get_stats($request)
+    {
+        if (!class_exists('WooCommerce')) {
+            return rest_ensure_response(array(
+                'total_revenue' => 0,
+                'total_orders' => 0,
+                'total_customers' => 0,
+                'active_coupons' => 0,
+                'currency_symbol' => '$',
+            ));
+        }
+
+        global $wpdb;
+
+        // 1. Calculate Total Revenue (Completed & Processing orders)
+        $revenue = 0;
+        if (class_exists('\Automattic\WooCommerce\Utilities\OrderUtil') && \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()) {
+            $orders_table = esc_sql($wpdb->prefix . 'wc_orders');
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL, PluginCheck.Security.DirectDB
+            $revenue = $wpdb->get_var(
+                $wpdb->prepare(
+                    "SELECT SUM(total_amount) FROM {$orders_table} WHERE status IN (%s, %s)",
+                    'wc-completed',
+                    'wc-processing'
+                )
+            );
+            // phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL, PluginCheck.Security.DirectDB
+        } else {
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL
+            $revenue = $wpdb->get_var(
+                $wpdb->prepare(
+                    "SELECT SUM(pm.meta_value) FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON pm.post_id = p.ID WHERE p.post_type IN (%s, %s) AND p.post_status IN (%s, %s) AND pm.meta_key = %s",
+                    'shop_order',
+                    'shop_order_placehold',
+                    'wc-completed',
+                    'wc-processing',
+                    '_order_total'
+                )
+            );
+            // phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL
+        }
+
+        // 2. Calculate Total Orders
+        $order_counts = 0;
+        if (function_exists('wc_orders_count')) {
+            $order_counts = wc_orders_count('completed') + wc_orders_count('processing') + wc_orders_count('on-hold') + wc_orders_count('pending') + wc_orders_count('cancelled') + wc_orders_count('refunded') + wc_orders_count('failed');
+        }
+        if (!$order_counts) {
+            $counts = wp_count_posts('shop_order');
+            if ($counts) {
+                foreach ((array) $counts as $status => $count) {
+                    if (strpos($status, 'wc-') === 0 || $status === 'publish') {
+                        $order_counts += (int) $count;
+                    }
+                }
+            }
+        }
+
+        // 3. Calculate Total Customers
+        $customer_query = new WP_User_Query(array(
+            'role' => 'customer',
+            'count_total' => true,
+        ));
+        $customer_count = $customer_query->get_total();
+        if (!$customer_count) {
+            $all_users = count_users();
+            $customer_count = $all_users['total_users'] ?? 0;
+        }
+
+        // 4. Calculate Active Coupons
+        $coupons = get_posts(array(
+            'post_type' => 'shop_coupon',
+            'post_status' => 'publish',
+            'posts_per_page' => -1,
+            'fields' => 'ids',
+        ));
+        $active_coupons = is_array($coupons) ? count($coupons) : 0;
+
+        $currency_symbol = function_exists('get_woocommerce_currency_symbol') ? get_woocommerce_currency_symbol() : '$';
+
+        return rest_ensure_response(array(
+            'total_revenue' => (float) ($revenue ?? 0),
+            'total_orders' => (int) $order_counts,
+            'total_customers' => (int) $customer_count,
+            'active_coupons' => (int) $active_coupons,
+            'currency_symbol' => html_entity_decode($currency_symbol, ENT_QUOTES, 'UTF-8'),
         ));
     }
 }

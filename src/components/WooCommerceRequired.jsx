@@ -39,7 +39,7 @@ export const WooCommerceRequired = ({ onActivated }) => {
                 <div className="space-y-2">
                     <h1 className="text-2xl font-bold tracking-tight text-white">WooCommerce Required</h1>
                     <p className="text-sm text-slate-400 leading-relaxed max-w-md mx-auto">
-                        Woopify is a Shopify-style administration dashboard designed specifically for WooCommerce. Please install and activate WooCommerce to unlock Woopify.
+                        Wopify is a Shopify-style administration dashboard designed specifically for WooCommerce. Please install and activate WooCommerce to unlock Wopify.
                     </p>
                 </div>
 
@@ -47,7 +47,7 @@ export const WooCommerceRequired = ({ onActivated }) => {
                 {installedSuccess ? (
                     <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center gap-3 text-sm font-semibold animate-pulse">
                         <CheckCircle2 size={20} />
-                        WooCommerce installed & activated! Unlocking Woopify...
+                        WooCommerce installed & activated! Unlocking Wopify...
                     </div>
                 ) : (
                     <div className="pt-2">

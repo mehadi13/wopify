@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { DocumentationModal } from '../components/DocumentationModal';
+import { useStats } from '../hooks/useStats';
 import {
     LayoutDashboard,
     ShoppingCart,
@@ -26,15 +28,48 @@ import {
     ChevronRight,
     Layers,
     Clock,
-    Award
+    Award,
+    Lightbulb,
+    Mail
 } from 'lucide-react';
 
 const Home = ({ onTabChange }) => {
+    const { data: statsData, isLoading: isStatsLoading } = useStats();
+
+    const currencySymbol = statsData?.currency_symbol || '$';
+    const formattedRevenue = statsData
+        ? `${currencySymbol}${Number(statsData.total_revenue || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+        : '$0.00';
+
     const stats = [
-        { label: 'Total Revenue', value: '$12,450.00', change: '+12.5%', icon: BarChart3, color: 'text-emerald-600 dark:text-emerald-400' },
-        { label: 'Total Orders', value: '156', change: '+8.2%', icon: ShoppingCart, color: 'text-blue-600 dark:text-blue-400' },
-        { label: 'Total Customers', value: '1,240', change: '+14.1%', icon: Users, color: 'text-purple-600 dark:text-purple-400' },
-        { label: 'Active Coupons', value: '8', change: '+2', icon: Tag, color: 'text-[#F17450] dark:text-[#F17450]' },
+        {
+            label: 'Total Revenue',
+            value: isStatsLoading ? '...' : formattedRevenue,
+            badge: 'Store Total',
+            icon: BarChart3,
+            color: 'text-emerald-600 dark:text-emerald-400'
+        },
+        {
+            label: 'Total Orders',
+            value: isStatsLoading ? '...' : (statsData?.total_orders ?? 0).toLocaleString(),
+            badge: 'All Time',
+            icon: ShoppingCart,
+            color: 'text-blue-600 dark:text-blue-400'
+        },
+        {
+            label: 'Total Customers',
+            value: isStatsLoading ? '...' : (statsData?.total_customers ?? 0).toLocaleString(),
+            badge: 'Registered',
+            icon: Users,
+            color: 'text-purple-600 dark:text-purple-400'
+        },
+        {
+            label: 'Active Coupons',
+            value: isStatsLoading ? '...' : (statsData?.active_coupons ?? 0).toLocaleString(),
+            badge: 'Published',
+            icon: Tag,
+            color: 'text-[#F17450] dark:text-[#F17450]'
+        },
     ];
 
     const coreFeatures = [
@@ -48,11 +83,11 @@ const Home = ({ onTabChange }) => {
         { id: 'announcement-banner', title: 'Announcement Banner', icon: Megaphone, description: 'Drive urgency with announcements' },
         { id: 'free-shipping-bar', title: 'Free Shipping Bar', icon: Truck, description: 'Increase average order value' },
         { id: 'sales-countdown', title: 'Sales Countdown', icon: Timer, description: 'Create FOMO with timers' },
-        { id: 'stock-bar', title: 'Stock Bar', icon: Zap, description: 'Show real-time inventory' },
-        { id: 'analytics', title: 'Store Analytics', icon: BarChart3, description: 'Track your growth metrics' },
+        { id: 'coupons', title: 'Coupons Engine', icon: Tag, description: 'Create custom discount codes' },
     ];
 
     const upcomingFeatures = [
+        { title: 'Stock Bar', icon: Zap, description: 'Show real-time inventory' },
         { title: 'BOGO & Multi-Buy', icon: Gift, description: 'Buy one get one free' },
         { title: 'Seasonal & Holiday', icon: Sparkles, description: 'Theme-based promotions' },
         { title: 'Loyalty Rewards', icon: Star, description: 'Points & rewards program' },
@@ -77,6 +112,8 @@ const Home = ({ onTabChange }) => {
 
     const trianglePattern = "data:image/svg+xml,%3Csvg width='30' height='30' viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M15 0L30 15L15 30L0 15L15 0z'/%3E%3C/g%3E%3C/svg%3E";
 
+    const [isDocsOpen, setIsDocsOpen] = useState(false);
+
     return (
         <div className="p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 max-w-[1280px] mx-auto animate-in fade-in duration-500">
             {/* Hero Section - Value Proposition */}
@@ -91,7 +128,7 @@ const Home = ({ onTabChange }) => {
                     <div className="space-y-4 sm:space-y-6 w-full">
                         <div className="inline-flex items-center gap-2 rounded-full bg-white/10 dark:bg-white/5 px-3 sm:px-4 py-1.5 text-xs font-semibold backdrop-blur-md border border-white/20">
                             <Rocket size={14} className="text-[#F17450] flex-shrink-0" />
-                            <span className="dark:font-black truncate">Introducing Woopify</span>
+                            <span className="dark:font-black truncate">Introducing Wopify</span>
                             <span className="w-1.5 h-1.5 rounded-full bg-[#F17450] flex-shrink-0"></span>
                         </div>
 
@@ -105,11 +142,10 @@ const Home = ({ onTabChange }) => {
                         </h1>
 
                         <p className="text-base sm:text-lg text-blue-100/90 dark:text-slate-300 max-w-xl leading-relaxed">
-                            <span className="font-bold text-white dark:text-[#2A5378]">Woo</span>
-                            <span className="font-bold text-[#F17450] dark:text-[#F17450]">pify</span>
+                            <span className="font-bold text-white dark:text-[#2A5378]">Wop</span>
+                            <span className="font-bold text-[#F17450] dark:text-[#F17450]">ify</span>{" "}
                             transforms your WooCommerce store into an all-in-one,
-                            beginner-friendly e-commerce platform with simplified setup and built-in business tools—keeping WooCommerce's
-                            power while removing its complexity.
+                            beginner-friendly e-commerce platform with simplified setup and built-in business tools—unlocking the full power of WooCommerce with an intuitive, effortless management experience.
                         </p>
 
                         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-2">
@@ -117,15 +153,8 @@ const Home = ({ onTabChange }) => {
                                 onClick={() => onTabChange('orders')}
                                 className="group bg-[#F17450] hover:bg-[#e06640] dark:bg-[#F17450] dark:hover:bg-[#e06640] text-white font-bold py-3 px-5 sm:px-7 rounded-xl transition-all shadow-md shadow-orange-500/30 dark:shadow-orange-500/20 flex items-center justify-center gap-2 text-sm sm:text-base"
                             >
-                                <span>Launch Dashboard</span>
+                                <span>Manage Orders</span>
                                 <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform flex-shrink-0" />
-                            </button>
-                            <button
-                                onClick={() => onTabChange('announcement-banner')}
-                                className="group bg-white/10 hover:bg-white/20 text-white font-semibold py-3 px-5 sm:px-7 rounded-xl transition-all border border-white/30 backdrop-blur-sm flex items-center justify-center gap-2 text-sm sm:text-base"
-                            >
-                                <Sparkles size={18} className="flex-shrink-0" />
-                                <span>Explore Features</span>
                             </button>
                         </div>
                     </div>
@@ -137,7 +166,7 @@ const Home = ({ onTabChange }) => {
                                 <CheckCircle2 size={20} className="text-[#F17450]" />
                             </div>
                             <div className="min-w-0">
-                                <h3 className="font-bold text-white truncate">Why Store Owners Love Woopify</h3>
+                                <h3 className="font-bold text-white truncate">Why Store Owners Love Wopify</h3>
                                 <p className="text-xs text-blue-100/70 truncate">Built for WooCommerce, designed for humans</p>
                             </div>
                         </div>
@@ -166,14 +195,11 @@ const Home = ({ onTabChange }) => {
                 {stats.map((stat, idx) => (
                     <div key={idx} className="bg-white dark:bg-slate-900/95 p-5 sm:p-6 rounded-xl sm:rounded-2xl border border-gray-200 dark:border-slate-800 shadow-sm hover:shadow-lg dark:hover:shadow-2xl transition-all hover:-translate-y-1">
                         <div className="flex items-center justify-between mb-3">
-                            <div className={`p-2 sm:p-2.5 rounded-xl bg-${stat.color.split('-')[0]}-50 dark:bg-${stat.color.split('-')[0]}-500/10 flex-shrink-0`}>
+                            <div className={`p-2 sm:p-2.5 rounded-xl bg-gray-100 dark:bg-slate-800 flex-shrink-0`}>
                                 <stat.icon size={20} className={`${stat.color} sm:w-[22px] sm:h-[22px]`} />
                             </div>
-                            <span className={`text-xs font-bold px-2 sm:px-2.5 py-1 rounded-full whitespace-nowrap ${stat.change.startsWith('+')
-                                ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20'
-                                : 'bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20'
-                                }`}>
-                                {stat.change}
+                            <span className="text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20">
+                                {stat.badge}
                             </span>
                         </div>
                         <h3 className="text-gray-500 dark:text-gray-400 text-xs font-semibold uppercase tracking-wider truncate">{stat.label}</h3>
@@ -182,7 +208,7 @@ const Home = ({ onTabChange }) => {
                 ))}
             </div>
 
-            {/* What is Woopify? - Value Proposition Section */}
+            {/* What is Wopify? - Value Proposition Section */}
             <div className="bg-gradient-to-r from-[#2A5378]/5 to-[#F17450]/5 dark:from-[#F17450]/5 dark:to-[#2A5378]/5 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-gray-200/60 dark:border-slate-800/80">
                 <div className="flex flex-col lg:grid lg:grid-cols-2 gap-6 lg:gap-8 items-center">
                     <div className="space-y-4 w-full">
@@ -195,9 +221,9 @@ const Home = ({ onTabChange }) => {
                             <span className="text-[#2A5378] dark:text-[#F17450]">Reimagined for 2026</span>
                         </h2>
                         <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
-                            <span className="font-bold text-gray-900 dark:text-white">Woopify</span> is a Shopify-style overlay that transforms
+                            <span className="font-bold text-gray-900 dark:text-white">Wopify</span> is a Shopify-style overlay that transforms
                             WooCommerce into an all-in-one, beginner-friendly e-commerce platform with guided setup,
-                            built-in business tools, and simplified store management—<span className="font-semibold text-[#2A5378] dark:text-[#F17450]">keeping WooCommerce's power while removing its complexity.</span>
+                            built-in business tools, and simplified store management—<span className="font-semibold text-[#2A5378] dark:text-[#F17450]">unlocking the full power of WooCommerce through a smooth, effortless experience.</span>
                         </p>
                         <div className="flex items-center gap-4 pt-2">
                             <div className="flex -space-x-2">
@@ -259,117 +285,139 @@ const Home = ({ onTabChange }) => {
                 </div>
             </div>
 
-            {/* Conversion Tools & Roadmap */}
-            <div className="flex flex-col lg:grid lg:grid-cols-3 gap-6 lg:gap-8">
-                {/* Conversion Tools - Left Column */}
-                <div className="lg:col-span-2 space-y-5">
-                    <div className="flex items-center justify-between">
-                        <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                            <div className="w-1.5 h-5 sm:h-6 bg-[#F17450] rounded-full"></div>
-                            <span className="truncate">Conversion Booster Suite</span>
-                        </h2>
-                        <span className="text-xs font-bold px-2 sm:px-2.5 py-1 bg-[#F17450]/10 text-[#F17450] rounded-full border border-[#F17450]/20 whitespace-nowrap">
-                            4 Active Tools
+            {/* Conversion Booster Suite Section */}
+            <div className="space-y-5">
+                <div className="flex items-center justify-between">
+                    <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                        <div className="w-1.5 h-5 sm:h-6 bg-[#F17450] rounded-full"></div>
+                        <span className="truncate">Conversion Booster Suite</span>
+                    </h2>
+                    <span className="text-xs font-bold px-2.5 py-1 bg-[#F17450]/10 text-[#F17450] rounded-full border border-[#F17450]/20 whitespace-nowrap">
+                        {conversionTools.length} Active Tools
+                    </span>
+                </div>
+
+                {/* Conversion Tools Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {conversionTools.map((tool) => (
+                        <button
+                            key={tool.id}
+                            onClick={() => onTabChange(tool.id)}
+                            className="group flex items-center justify-between p-4 bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 hover:border-[#F17450]/50 dark:hover:border-[#F17450]/50 hover:bg-gradient-to-r hover:from-[#F17450]/5 hover:to-transparent dark:hover:from-[#F17450]/10 transition-all"
+                        >
+                            <div className="flex items-center gap-3 min-w-0 flex-1">
+                                <div className="w-10 h-10 rounded-lg bg-[#F17450]/10 text-[#F17450] flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0">
+                                    <tool.icon size={20} />
+                                </div>
+                                <div className="text-left min-w-0">
+                                    <span className="font-semibold text-gray-900 dark:text-white text-xs sm:text-sm block truncate">{tool.title}</span>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-1">{tool.description}</p>
+                                </div>
+                            </div>
+                            <ArrowUpRight size={16} className="text-[#F17450] opacity-0 group-hover:opacity-100 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 flex-shrink-0" />
+                        </button>
+                    ))}
+                </div>
+
+                {/* Quick Start Guide */}
+                <div className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200 dark:border-slate-800">
+                    <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-full bg-[#2A5378]/10 dark:bg-[#F17450]/10 flex items-center justify-center flex-shrink-0">
+                                <Rocket size={16} className="text-[#2A5378] dark:text-[#F17450]" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <h4 className="text-sm font-bold text-gray-900 dark:text-white truncate">Quick Start: Launch your first campaign</h4>
+                                <p className="text-xs text-gray-500 dark:text-gray-400 truncate">Set up a free shipping bar in under 2 minutes</p>
+                            </div>
+                        </div>
+                        <button
+                            onClick={() => onTabChange('free-shipping-bar')}
+                            className="w-full xs:w-auto px-4 py-2 text-xs font-bold bg-[#2A5378] dark:bg-[#F17450] text-white rounded-lg hover:bg-[#1e3e5a] dark:hover:bg-[#e06640] transition-colors"
+                        >
+                            Get Started
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {/* Roadmap / Upcoming Features Section (Horizontal below Conversion Booster Suite) */}
+            <div className="bg-gradient-to-br from-slate-900 to-slate-950 dark:from-slate-950 dark:to-black rounded-2xl sm:rounded-3xl p-6 sm:p-8 text-white overflow-hidden relative border border-slate-800 shadow-2xl space-y-6">
+                {/* Background Pattern */}
+                <div
+                    className="absolute inset-0 opacity-30"
+                    style={{ backgroundImage: `url('${trianglePattern}')` }}
+                ></div>
+
+                <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-[#F17450]/20 flex items-center justify-center flex-shrink-0">
+                            <Rocket size={20} className="text-[#F17450]" />
+                        </div>
+                        <div className="min-w-0">
+                            <h2 className="text-lg sm:text-xl font-bold text-white truncate">Product Roadmap</h2>
+                            <p className="text-xs text-slate-400 truncate">Upcoming Pro Features • Coming Q2 2025</p>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <span className="px-3 py-1 bg-white/10 rounded-full text-xs font-bold border border-white/20 whitespace-nowrap">
+                            v2.0 Pipeline
                         </span>
                     </div>
-
-                    {/* Conversion Tools Grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                        {conversionTools.map((tool) => (
-                            <button
-                                key={tool.id}
-                                onClick={() => onTabChange(tool.id)}
-                                className="group flex items-center justify-between p-4 sm:p-5 bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 hover:border-[#F17450]/50 dark:hover:border-[#F17450]/50 hover:bg-gradient-to-r hover:from-[#F17450]/5 hover:to-transparent dark:hover:from-[#F17450]/10 transition-all"
-                            >
-                                <div className="flex items-center gap-3 min-w-0 flex-1">
-                                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#F17450]/10 text-[#F17450] flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0">
-                                        <tool.icon size={18} className="sm:w-5 sm:h-5" />
-                                    </div>
-                                    <div className="text-left min-w-0">
-                                        <span className="font-semibold text-gray-900 dark:text-white text-xs sm:text-sm block truncate">{tool.title}</span>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-1">{tool.description}</p>
-                                    </div>
-                                </div>
-                                <ArrowUpRight size={16} className="text-[#F17450] opacity-0 group-hover:opacity-100 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 flex-shrink-0" />
-                            </button>
-                        ))}
-                    </div>
-
-                    {/* Quick Start Guide - Mobile Optimized */}
-                    <div className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-gray-200 dark:border-slate-800 mt-2 sm:mt-4">
-                        <div className="flex flex-col xs:flex-row items-start xs:items-center gap-3">
-                            <div className="flex items-center gap-3 w-full xs:w-auto">
-                                <div className="w-8 h-8 rounded-full bg-[#2A5378]/10 dark:bg-[#F17450]/10 flex items-center justify-center flex-shrink-0">
-                                    <Rocket size={16} className="text-[#2A5378] dark:text-[#F17450]" />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <h4 className="text-sm font-bold text-gray-900 dark:text-white truncate">Quick Start: Launch your first campaign</h4>
-                                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">Set up a free shipping bar in under 2 minutes</p>
-                                </div>
-                            </div>
-                            <button
-                                onClick={() => onTabChange('free-shipping-bar')}
-                                className="w-full xs:w-auto px-4 py-2 text-xs font-bold bg-[#2A5378] dark:bg-[#F17450] text-white rounded-lg hover:bg-[#1e3e5a] dark:hover:bg-[#e06640] transition-colors"
-                            >
-                                Get Started
-                            </button>
-                        </div>
-                    </div>
                 </div>
 
-                {/* Roadmap / Upcoming Features Card - Responsive */}
-                <div className="bg-gradient-to-br from-slate-900 to-slate-950 dark:from-slate-950 dark:to-black rounded-2xl sm:rounded-3xl p-5 sm:p-6 text-white overflow-hidden relative border border-slate-800 shadow-2xl">
-                    {/* Background Pattern */}
-                    <div
-                        className="absolute inset-0 opacity-30"
-                        style={{ backgroundImage: `url('${trianglePattern}')` }}
-                    ></div>
-
-                    <div className="relative z-10 space-y-4 sm:space-y-5">
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2 min-w-0">
-                                <div className="w-8 h-8 rounded-lg bg-[#F17450]/20 flex items-center justify-center flex-shrink-0">
-                                    <Rocket size={18} className="text-[#F17450]" />
-                                </div>
-                                <div className="min-w-0">
-                                    <h2 className="text-base sm:text-lg font-bold text-white truncate">Roadmap</h2>
-                                    <p className="text-xs text-slate-400 truncate">Coming Q2 2025</p>
-                                </div>
+                {/* Horizontal Grid of Upcoming Features */}
+                <div className="relative z-10 grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
+                    {upcomingFeatures.map((feat, i) => (
+                        <div key={i} className="flex items-center gap-3 p-3.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors group">
+                            <div className="w-8 h-8 rounded-lg bg-[#F17450]/20 flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0">
+                                <feat.icon size={16} className="text-[#F17450]" />
                             </div>
-                            <span className="px-2 py-1 bg-white/10 rounded-full text-[10px] font-bold border border-white/20 whitespace-nowrap flex-shrink-0">
-                                v2.0
-                            </span>
+                            <div className="flex-1 min-w-0">
+                                <span className="text-xs font-semibold text-white block truncate">{feat.title}</span>
+                                <p className="text-[10px] text-slate-400 mt-0.5 line-clamp-1">{feat.description}</p>
+                            </div>
+                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse flex-shrink-0"></div>
                         </div>
+                    ))}
+                </div>
 
-                        <div className="space-y-2.5">
-                            {upcomingFeatures.map((feat, i) => (
-                                <div key={i} className="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors group">
-                                    <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#F17450]/20 flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0">
-                                        <feat.icon size={12} className="sm:w-3.5 sm:h-3.5 text-[#F17450]" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <span className="text-xs sm:text-sm font-semibold text-white block truncate">{feat.title}</span>
-                                        <p className="text-[10px] sm:text-[10px] text-slate-400 mt-0.5 line-clamp-1">{feat.description}</p>
-                                    </div>
-                                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse flex-shrink-0"></div>
-                                </div>
-                            ))}
+                <div className="relative z-10 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                    <span>⚡ {upcomingFeatures.length} new features actively in development</span>
+                    <span className="font-mono text-[#F17450]">Wopify Core Team</span>
+                </div>
+
+                {/* Decorative Blur */}
+                <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-[#F17450]/20 rounded-full blur-3xl"></div>
+                <div className="absolute -top-10 -left-10 w-40 h-40 bg-[#2A5378]/20 rounded-full blur-3xl"></div>
+            </div>
+
+            {/* Request a Feature Card */}
+            <div className="bg-gradient-to-r from-[#2A5378]/10 via-slate-900/5 to-[#F17450]/10 dark:from-slate-900 dark:via-slate-900/90 dark:to-slate-950 p-6 sm:p-7 rounded-2xl sm:rounded-3xl border border-gray-200/80 dark:border-slate-800 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+                <div className="flex items-start sm:items-center gap-4 min-w-0">
+                    <div className="w-12 h-12 rounded-2xl bg-[#2A5378] dark:bg-[#F17450] text-white flex items-center justify-center shadow-lg flex-shrink-0">
+                        <Lightbulb size={24} />
+                    </div>
+                    <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                            <h3 className="font-bold text-gray-900 dark:text-white text-base sm:text-lg">Have a Feature in Mind?</h3>
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F17450]/10 text-[#F17450] border border-[#F17450]/20 uppercase">Feature Request</span>
                         </div>
-
-                        <button className="w-full mt-2 py-3 sm:py-3.5 bg-gradient-to-r from-[#F17450] to-[#e06640] hover:from-[#e06640] hover:to-[#d15835] rounded-xl text-xs sm:text-sm font-bold transition-all border border-white/20 shadow-lg flex items-center justify-center gap-2">
-                            <span>Check Full Roadmap</span>
-                            <ArrowRight size={12} className="sm:w-3.5 sm:h-3.5" />
-                        </button>
-
-                        <p className="text-[10px] text-slate-500 text-center mt-2">
-                            ⚡ 6 new features in development
+                        <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1 leading-relaxed">
+                            Need a custom tool or specific feature for your store? Email your ideas directly to{' '}
+                            <a href="mailto:mehadi_hossain@yahoo.com?subject=Wopify%20Feature%20Request" className="font-bold text-[#2A5378] dark:text-[#F17450] hover:underline">
+                                mehadi_hossain@yahoo.com
+                            </a>
                         </p>
                     </div>
-
-                    {/* Decorative Blur */}
-                    <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-[#F17450]/20 rounded-full blur-3xl"></div>
-                    <div className="absolute -top-10 -left-10 w-40 h-40 bg-[#2A5378]/20 rounded-full blur-3xl"></div>
                 </div>
+                <a
+                    href="mailto:mehadi_hossain@yahoo.com?subject=Wopify%20Feature%20Request"
+                    className="w-full sm:w-auto px-5 py-2.5 text-xs sm:text-sm font-bold text-white bg-[#2A5378] dark:bg-[#F17450] hover:bg-[#1e3e5a] dark:hover:bg-[#e06640] rounded-xl transition-all shadow-md flex items-center justify-center gap-2 whitespace-nowrap flex-shrink-0"
+                >
+                    <Mail size={16} />
+                    <span>Send Feature Request</span>
+                </a>
             </div>
 
             {/* Footer CTA - Responsive */}
@@ -379,19 +427,28 @@ const Home = ({ onTabChange }) => {
                         <Infinity size={18} className="sm:w-5 sm:h-5 text-[#2A5378] dark:text-[#F17450]" />
                     </div>
                     <div className="min-w-0 flex-1 sm:flex-none">
-                        <h4 className="font-bold text-gray-900 dark:text-white text-sm sm:text-base truncate">Woopify</h4>
+                        <h4 className="font-bold text-gray-900 dark:text-white text-sm sm:text-base truncate">Wopify</h4>
                         <p className="text-xs text-gray-500 dark:text-gray-400 truncate">Version 1.0 • Built for WooCommerce 8.5+</p>
                     </div>
                 </div>
                 <div className="flex gap-2 w-full sm:w-auto">
-                    <button className="flex-1 sm:flex-none px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-slate-800 rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors whitespace-nowrap">
+                    <button
+                        onClick={() => setIsDocsOpen(true)}
+                        className="flex-1 sm:flex-none px-4 sm:px-5 py-2 text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-slate-800 rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors whitespace-nowrap"
+                    >
                         Documentation
                     </button>
-                    <button className="flex-1 sm:flex-none px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white bg-[#2A5378] dark:bg-[#F17450] rounded-lg hover:bg-[#1e3e5a] dark:hover:bg-[#e06640] transition-colors whitespace-nowrap">
-                        Get Support
-                    </button>
+                    <a
+                        href="mailto:mehadi_hossain@yahoo.com?subject=Wopify%20Feature%20Request"
+                        className="flex-1 sm:flex-none px-4 sm:px-5 py-2 text-xs sm:text-sm font-medium text-white bg-[#2A5378] dark:bg-[#F17450] rounded-lg hover:bg-[#1e3e5a] dark:hover:bg-[#e06640] transition-colors whitespace-nowrap shadow-sm flex items-center justify-center gap-1.5"
+                    >
+                        <Mail size={14} />
+                        <span>Request Feature</span>
+                    </a>
                 </div>
             </div>
+
+            <DocumentationModal isOpen={isDocsOpen} onClose={() => setIsDocsOpen(false)} />
         </div>
     );
 };
